@@ -1,0 +1,10 @@
+complete -c aurix -f
+complete -c aurix -n __fish_use_subcommand -a start -d 'Open every enabled pane'
+complete -c aurix -n __fish_use_subcommand -a stop -d 'Close the dashboard'
+complete -c aurix -n __fish_use_subcommand -a restart -d 'Close and reopen all panes'
+complete -c aurix -n __fish_use_subcommand -a settings -d 'Edit every option interactively'
+complete -c aurix -n __fish_use_subcommand -a update -d 'Update through your AUR helper'
+complete -c aurix -n __fish_use_subcommand -a fastfetch -d 'Preview fastfetch with your own text and logo'
+complete -c aurix -n __fish_use_subcommand -a pane -d 'Run a single pane in this terminal'
+complete -c aurix -n '__fish_seen_subcommand_from pane' -a 'cover clock lyrics cava fastfetch'
+complete -c aurix -n '__fish_seen_subcommand_from update' -l check -d 'Only report whether a newer version exists'
