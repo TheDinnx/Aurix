@@ -1,0 +1,76 @@
+.TH MARQUEE 1 "December 2026" "aurix 1.0.0" "User Commands"
+.SH NAME
+aurix \- an ambient dashboard for your Hyprland desktop
+.SH SYNOPSIS
+.B aurix
+[\fIcommand\fR]
+.SH DESCRIPTION
+.B aurix
+turns a few kitty windows into an ambient dashboard: album cover, a large clock,
+time-synced lyrics, an audio spectrum and a fastfetch summary.
+Every pane is an independent terminal window, placed on screen by Hyprland window rules.
+.PP
+Without a command, aurix shows the dashboard, or closes it when it is already open.
+.SH COMMANDS
+.TP
+.B start
+Open every enabled pane.
+.TP
+.B stop
+Close the dashboard.
+.TP
+.B restart
+Close and reopen all panes.
+.TP
+.B settings
+Open the interactive settings screen. Changes apply to running panes immediately.
+.TP
+.B update
+Check GitHub for a newer version and install it through yay or paru.
+Use
+.B update \-\-check
+to only report.
+.TP
+.B fastfetch
+Print fastfetch using the text and logo configured in the settings.
+.TP
+.BI pane " name"
+Run one pane in the current terminal. Valid names are cover, clock, lyrics, cava and fastfetch.
+.TP
+.B \-\-version
+Print the version and license.
+.SH PANE INPUT
+The setting
+.B layout.input
+decides how panes treat the keyboard.
+In
+.B display
+mode every key is ignored and nothing is echoed. In
+.B interactive
+mode the following keys work inside any pane:
+.TS
+tab(:);
+l l.
+space:play or pause
+n, p:next or previous track
+left, right:seek
+up, down:volume
+[ and ]:shift lyrics timing by 50 ms
+f:cycle the clock font
+r:refresh fastfetch
+q:close the pane
+.TE
+.SH FILES
+.TP
+.I ~/.config/aurix/config.json
+Settings. Edit it by hand or through
+.BR "aurix settings" .
+.TP
+.I ~/.cache/aurix/
+Cached lyrics, covers and generated fastfetch and cava configuration.
+.SH DEPENDENCIES
+nodejs, kitty, playerctl, cava and fastfetch. Hyprland is needed for floating layouts.
+.SH AUTHOR
+MX <https://github.com/TheDinnx>
+.SH COPYRIGHT
+Copyright \(co 2026 MX. Released under the MIT License.
