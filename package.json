@@ -1,0 +1,48 @@
+{
+  "name": "aurix",
+  "version": "1.0.0",
+  "description": "Ambient Hyprland dashboard: synced lyrics, cover, clock, cava and fastfetch in kitty windows",
+  "license": "MIT",
+  "author": "MX (https://github.com/TheDinnx)",
+  "repository": "github:TheDinnx/aurix",
+  "bin": {
+    "aurix": "dist/aurix.js"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/main.ts --bundle --minify --platform=node --target=node20 --format=cjs --legal-comments=none --banner:js=\"#!/usr/bin/env node\" --outfile=dist/aurix.js",
+    "format": "prettier --write src"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.6.0"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "completions"
+  ],
+  "keywords": [
+    "hyprland",
+    "wayland",
+    "kitty",
+    "terminal",
+    "dashboard",
+    "tui",
+    "typescript",
+    "lyrics",
+    "mpris",
+    "playerctl",
+    "cava",
+    "fastfetch",
+    "archlinux",
+    "aur",
+    "unixporn"
+  ],
+  "homepage": "https://github.com/TheDinnx/aurix#readme",
+  "bugs": {
+    "url": "https://github.com/TheDinnx/aurix/issues"
+  }
+}
