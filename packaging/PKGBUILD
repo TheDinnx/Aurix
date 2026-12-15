@@ -1,0 +1,28 @@
+pkgname=aurix
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Ambient Hyprland dashboard: synced lyrics, cover, clock, cava and fastfetch in kitty windows"
+arch=('any')
+url="https://github.com/TheDinnx/aurix"
+license=('MIT')
+depends=('nodejs>=20' 'kitty' 'playerctl' 'cava' 'fastfetch')
+optdepends=('hyprland: floating dashboard layout')
+makedepends=('esbuild' 'git')
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname"
+  esbuild src/main.ts --bundle --minify --platform=node --target=node20 --format=cjs --legal-comments=none --banner:js='#!/usr/bin/env node' --outfile=dist/aurix.js
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 dist/aurix.js "$pkgdir/usr/bin/aurix"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 docs/aurix.1 "$pkgdir/usr/share/man/man1/aurix.1"
+  install -Dm644 completions/aurix.bash "$pkgdir/usr/share/bash-completion/completions/aurix"
+  install -Dm644 completions/aurix.zsh "$pkgdir/usr/share/zsh/site-functions/_aurix"
+  install -Dm644 completions/aurix.fish "$pkgdir/usr/share/fish/vendor_completions.d/aurix.fish"
+}
