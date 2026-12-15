@@ -1,6 +1,6 @@
 {
   "name": "aurix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ambient Hyprland dashboard: synced lyrics, cover, clock, cava and fastfetch in kitty windows",
   "license": "MIT",
   "author": "MX (https://github.com/TheDinnx)",
