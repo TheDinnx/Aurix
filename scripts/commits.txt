@@ -1,0 +1,33 @@
+LICENSE | chore(license): add MIT license
+.gitignore | chore(repo): ignore build output and dependencies
+.prettierrc.json | style(format): add prettier configuration
+tsconfig.json | build(ts): add strict typescript configuration
+package.json | build(npm): add package manifest, keywords and build scripts
+package-lock.json | build(npm): lock development dependencies
+src/core/meta.ts | feat(core): add project metadata, version and license info
+src/core/paths.ts | feat(core): resolve config and cache directories
+src/core/schema.ts | feat(core): describe every setting with typed fields
+src/core/config.ts | feat(core): add live-reloading configuration store
+src/core/ansi.ts | feat(core): add ansi, color and frame painting helpers
+src/panes/player.ts | feat(player): read track metadata and position through playerctl
+src/panes/controls.ts | feat(controls): add play, seek and volume key bindings
+src/panes/host.ts | feat(panes): add pane host with display and interactive input modes
+src/panes/clock.ts | feat(clock): add clock with pixel, rounded and bold time fonts
+src/panes/lyrics.ts | feat(lyrics): add time-synced lyrics from lrclib with local cache
+src/panes/cover.ts | feat(cover): show album art through the kitty graphics protocol
+src/panes/cava.ts | feat(cava): run the spectrum with generated configuration
+src/panes/fastfetch.ts | feat(fastfetch): generate config with custom text and logo image
+src/cli/launcher.ts | feat(launcher): place panes with hyprland window rules
+src/cli/updater.ts | feat(update): check github and update through the aur helper
+src/cli/settings.ts | feat(settings): add the interactive settings screen
+src/cli/help.ts | feat(cli): add help and version output
+src/main.ts | feat(cli): add the command router
+completions/aurix.bash | feat(completions): add bash completion
+completions/aurix.zsh | feat(completions): add zsh completion
+completions/aurix.fish | feat(completions): add fish completion
+docs/aurix.1 | docs(man): add the manual page
+packaging/PKGBUILD | feat(aur): add PKGBUILD for yay installation
+scripts/commits.txt | chore(release): add per-file commit messages
+scripts/publish.sh | feat(release): add the one-command publish script
+CHANGELOG.md | docs(changelog): start the changelog
+README.md | docs(readme): add project documentation
