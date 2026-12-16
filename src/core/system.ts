@@ -16,8 +16,6 @@ const TERMINALS = new Set([
   "footclient",
   "kitty",
   "alacritty",
-  "wezterm-gui",
-  "wezterm",
   "ghostty",
   "konsole",
   "xterm",

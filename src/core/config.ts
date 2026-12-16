@@ -64,7 +64,7 @@ export const OPTIONS: Option[] = [
           key: "windows_terminal",
           name: "Windows terminal",
           group: "Terminal",
-          choices: ["auto", "kitty", "wezterm"],
+          choices: ["auto", "kitty"],
         },
       ]
     : []),

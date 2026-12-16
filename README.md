@@ -155,7 +155,7 @@ bindsym $mod+m exec aurix
 
 ## Windows
 
-kitty has no official Windows build, so aurix uses the community port [win-kitty](https://github.com/ecstra/win-kitty). The installer runs `kitty-setup.exe` silently when it finds it in Downloads, on the Desktop or next to `install.ps1`, then stores the path of `kitty.exe` in `AURIX_KITTY`. aurix also looks for `kitty.exe` on your PATH, in `Program Files`, in `%LOCALAPPDATA%\Programs` and in scoop.
+kitty has no official Windows build, so aurix uses the community port [win-kitty](https://github.com/ecstra/win-kitty). The installer runs `kitty-setup.exe` silently after downloading it from the win-kitty releases when kitty is missing, then stores the path of `kitty.exe` in `AURIX_KITTY`. aurix also looks for `kitty.exe` on your PATH, in `Program Files`, in `%LOCALAPPDATA%\Programs` and in scoop.
 
 Your own `kitty.conf` applies as it does on Linux, including font, colors and `background_opacity`.
 

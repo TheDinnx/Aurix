@@ -46,52 +46,9 @@ export function kittyConf(): KittyConf {
   return out;
 }
 
-function lua(text: string): string {
-  return `"${text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-}
-
 function hex(conf: KittyConf, key: string): string | null {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((conf.get(key) ?? "").trim());
   if (!m) return null;
   const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
   return `#${h.toLowerCase()}`;
-}
-
-export function weztermPadding(conf: KittyConf): number {
-  const pad = Number(conf.get("window_padding_width"));
-  return Number.isFinite(pad) && pad >= 0 && conf.has("window_padding_width") ? Math.round(pad) : 6;
-}
-
-export function weztermStyle(conf: KittyConf): string[] {
-  const lines: string[] = [];
-  const family = conf.get("font_family");
-  if (family && !/^(auto|monospace)$/i.test(family) && !family.includes("=")) {
-    lines.push(`  font = wezterm.font(${lua(family)}),`);
-  }
-  const opacity = Number(conf.get("background_opacity"));
-  if (conf.has("background_opacity") && Number.isFinite(opacity) && opacity >= 0 && opacity < 1) {
-    lines.push(`  window_background_opacity = ${opacity},`, "  win32_system_backdrop = 'Acrylic',");
-  }
-  if (/^(yes|true|1)$/i.test(conf.get("hide_window_decorations") ?? ""))
-    lines.push("  window_decorations = 'RESIZE',");
-  const parts: string[] = [];
-  const single: [string, string][] = [
-    ["foreground", "foreground"],
-    ["background", "background"],
-    ["cursor", "cursor_bg"],
-    ["cursor", "cursor_border"],
-    ["cursor_text_color", "cursor_fg"],
-    ["selection_foreground", "selection_fg"],
-    ["selection_background", "selection_bg"],
-  ];
-  for (const [from, to] of single) {
-    const c = hex(conf, from);
-    if (c) parts.push(`    ${to} = '${c}',`);
-  }
-  const ansi = range(0, 8).map((i) => hex(conf, `color${i}`));
-  const brights = range(8, 16).map((i) => hex(conf, `color${i}`));
-  if (ansi.every(Boolean)) parts.push(`    ansi = { ${ansi.map((c) => `'${c}'`).join(", ")} },`);
-  if (brights.every(Boolean)) parts.push(`    brights = { ${brights.map((c) => `'${c}'`).join(", ")} },`);
-  if (parts.length) lines.push("  colors = {", ...parts, "  },");
-  return lines;
 }

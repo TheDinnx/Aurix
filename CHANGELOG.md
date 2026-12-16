@@ -10,8 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Shell pane: a normal terminal inside the dashboard, focused on start, switchable in the settings and available on Linux and Windows.
 - Pane input setting: keyboard control of the panes with play, pause, skip, seek, volume, lyrics timing, clock font, bubble count, refresh and close, or `display` to ignore the keys.
 - Media actions on Windows through the Windows media session.
-- Windows now runs in a native kitty build when one is installed and falls back to WezTerm, with a `Windows terminal` setting to force either.
-- WezTerm on Windows takes the font, colors, padding and opacity from your `kitty.conf`, with an acrylic backdrop when the window is transparent.
+- Windows runs in a native kitty build, found through `AURIX_KITTY`, PATH or the usual install folders.
 - Settings sections `Window` and `Terminal`, the terminal section holds the launcher, shell pane and keyboard options.
 
 ### Fixed

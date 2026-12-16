@@ -1,7 +1,7 @@
 import { version } from "../core/meta";
 
 export const HELP = `aurix ${version}  Your desktop, alive: lyrics, clock, bubbles, spectrum and system info
-Works on Hyprland, Niri, Sway and any Linux session with kitty, and on Windows with kitty or WezTerm.
+Works on Hyprland, Niri, Sway and any Linux session with kitty, and on Windows with kitty.
 
 COMMANDS
   aurix                  Show the dashboard and close this terminal, or hide it when it is already up

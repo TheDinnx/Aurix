@@ -4,6 +4,7 @@ $owner = 'TheDinnx'
 $name = 'Aurix'
 $root = Join-Path $env:LOCALAPPDATA 'aurix'
 $bin = Join-Path $root 'bin'
+$kittyUrl = 'https://github.com/ecstra/win-kitty/releases/download/v0.51.1-win.1/kitty-setup.exe'
 
 function Say($text) {
   Write-Host "==> $text" -ForegroundColor Cyan
@@ -115,6 +116,11 @@ Ensure 'fastfetch' 'Fastfetch-cli.Fastfetch'
 $kitty = FindKitty
 if (-not $kitty) {
   $setup = FindSetup
+  if (-not $setup) {
+    $setup = Join-Path ([IO.Path]::GetTempPath()) 'kitty-setup.exe'
+    Say 'downloading kitty'
+    Invoke-WebRequest -UseBasicParsing -Uri $kittyUrl -OutFile $setup
+  }
   if ($setup) {
     Say "installing kitty from $setup"
     Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
