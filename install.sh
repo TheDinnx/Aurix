@@ -64,10 +64,12 @@ install_arch() {
   mkdir -p "$work/build"
   git -C "$src" archive --format=tar.gz --prefix="${pkg}/" -o "$work/build/${pkg}.tar.gz" HEAD
   sed "s|^source=.*|source=(\"${pkg}.tar.gz\")|" "$src/packaging/PKGBUILD" >"$work/build/PKGBUILD"
-  (cd "$work/build" && makepkg -s)
-  local built
-  built="$(cd "$work/build" && makepkg --packagelist | head -n1)"
-  [ -f "$built" ] || fail "the package was not built"
+  (cd "$work/build" && PKGDEST="$work/build" makepkg -sf)
+  local built="" file
+  for file in "$work/build/$pkg"-[0-9]*.pkg.tar*; do
+    [[ $file == *.sig || ! -f $file ]] || built="$file"
+  done
+  [ -n "$built" ] || fail "the package was not built"
   remove_old
   sudo pacman -U "$built"
 }
