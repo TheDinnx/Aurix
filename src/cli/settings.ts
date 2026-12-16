@@ -218,7 +218,7 @@ function frame(
       : `${fg(accent)}\u258c${fg(DIM)}preview${RESET}  ${preview(OPTIONS[selected], values, tick, screen)}`;
   lines[height - 2] = `${fg(TEXT)}${note}${RESET}`;
   lines[height - 1] =
-    `${fg(DIM)}\u2191\u2193 select   \u2190\u2192 change   a add font   f default fonts   r reset   q quit${RESET}`;
+    `${fg(DIM)}\u2191\u2193 select   \u2190\u2192 change   esc unselect   a add font   f default fonts   r reset   q quit${RESET}`;
   let out = "\x1b[H";
   for (let y = 1; y <= height; y++) out += `\x1b[${y};1H\x1b[2K${lines[y] ? "  " + lines[y] : ""}`;
   return out;
@@ -278,12 +278,13 @@ export async function settingsMenu(): Promise<void> {
         render();
         return;
       }
-      if (s === "q" || s === "\x1b" || s === "\x03") {
+      if (s === "q" || s === "\x03" || (s === "\x1b" && selected < 0)) {
         process.stdin.off("data", onKey);
         resolve();
         return;
       }
-      if (s === "\x1b[A" || s === "k") selected = selected <= 0 ? n - 1 : selected - 1;
+      if (s === "\x1b") selected = -1;
+      else if (s === "\x1b[A" || s === "k") selected = selected <= 0 ? n - 1 : selected - 1;
       else if (s === "\x1b[B" || s === "j") selected = (selected + 1) % n;
       else if (s === "\x1b[D" || s === "h") change(-1);
       else if (s === "\x1b[C" || s === "l" || s === "\r" || s === " ") change(1);
