@@ -176,7 +176,7 @@ Your own `kitty.conf` applies as it does on Linux, including font, colors and `b
 | Settings     | `%APPDATA%\aurix\settings.json`, caches in `%LOCALAPPDATA%\aurix\cache`                              |
 | Launcher     | The terminal you typed `aurix` in closes once kitty is open, use `aurix --keep` to leave it open |
 
-`aurix doctor` shows which kitty was found. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
+`aurix doctor` shows which kitty was found and whether `conpty.dll` sits next to it. Images need a recent ConPTY, the installer copies `conpty.dll` and `OpenConsole.exe` from the Microsoft.Windows.Console.ConPTY package next to `kitty.exe`. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
 
 ## Commands
 

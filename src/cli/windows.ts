@@ -143,7 +143,7 @@ function kittyConfigArgs(): string[] {
 
 function launchArgs(o: Record<string, Value>): string[] {
   const args: string[] = [];
-  if (String(o.window_mode ?? "auto") !== "float") args.push("--start-as=fullscreen");
+  if (String(o.window_mode ?? "auto") !== "float") args.push("--start-as=maximized");
   return args;
 }
 
