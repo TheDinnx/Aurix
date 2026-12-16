@@ -13,7 +13,7 @@ side by side in one kitty window, tuned from one animated settings screen.
 [![Hyprland](https://img.shields.io/badge/Hyprland-ready-58e1ff?style=flat-square)](https://hyprland.org)
 [![Niri](https://img.shields.io/badge/Niri-ready-f5c2e7?style=flat-square)](https://github.com/YaLTeR/niri)
 [![Sway](https://img.shields.io/badge/Sway-ready-68c3a3?style=flat-square)](https://swaywm.org)
-[![Windows](https://img.shields.io/badge/Windows-WezTerm-0078d4?style=flat-square&logo=windows&logoColor=white)](#windows)
+[![Windows](https://img.shields.io/badge/Windows-kitty%20%7C%20WezTerm-0078d4?style=flat-square&logo=windows&logoColor=white)](#windows)
 
 [Install](#install) · [Quick start](#quick-start) · [Compositors](#compositors) · [Settings](#settings) · [Clock](#clock) · [Update](#updating)
 
@@ -24,11 +24,13 @@ side by side in one kitty window, tuned from one animated settings screen.
 ## Features
 
 - **One command.** `aurix` opens the dashboard in a new window and closes the terminal you typed it in.
-- **Hyprland, Niri, Sway and Windows.** The compositor and the monitor are detected, floating placement is applied for you. On Windows it runs in WezTerm.
+- **Hyprland, Niri, Sway and Windows.** The compositor and the monitor are detected, floating placement is applied for you. On Windows it runs in kitty when a native build is installed and in WezTerm otherwise.
 - **Synced lyrics.** Fetched from [lrclib.net](https://lrclib.net), cached on disk, word by word, with a timing offset you can nudge live.
 - **A clock with character.** A chunky pixel font, a blinking colon, your own color, and a 12 or 24 hour format picked from your system locale.
 - **Automatic terminal setup.** Font size and window size follow your monitor unless you choose otherwise.
 - **Animated settings.** Grouped sections, aligned arrows and a live preview of what you are changing.
+- **A real terminal inside.** An optional shell pane sits in the dashboard, so you can keep working while it runs.
+- **Keyboard control.** Play, pause, skip, seek, nudge the lyrics timing and more from the panes, or switch the keys off.
 - **Live updates.** Every change reaches running panes within a second.
 
 ## Install
@@ -47,7 +49,7 @@ Prefer to read it first:
 
 ```sh
 git clone https://github.com/TheDinnx/Aurix.git
-cd aurix
+cd Aurix
 ./install.sh
 ```
 
@@ -59,7 +61,7 @@ Open PowerShell and run:
 irm https://raw.githubusercontent.com/TheDinnx/Aurix/main/install.ps1 | iex
 ```
 
-The installer uses winget to add Node.js 20+, WezTerm and fastfetch when they are missing, builds aurix, installs it to `%LOCALAPPDATA%\aurix\bin` and adds that folder to your user PATH. Open a new terminal afterwards and run `aurix settings`.
+The installer uses winget to add Node.js 20+, fastfetch and, when neither kitty nor WezTerm is found, WezTerm, builds aurix, installs it to `%LOCALAPPDATA%\aurix\bin` and adds that folder to your user PATH. Open a new terminal afterwards and run `aurix settings`.
 
 ### Pacman repository (Arch Linux)
 
@@ -82,10 +84,10 @@ yay -S aurix-dash
 
 ```sh
 git clone https://github.com/TheDinnx/Aurix.git
-cd aurix
+cd Aurix
 npm install
 npm run build
-sudo install -Dm755 dist/aurix.js /usr/bin/aurix
+sudo install -Dm755 dist/aurix.js /usr/local/bin/aurix
 ```
 
 ### Requirements
@@ -99,7 +101,7 @@ sudo install -Dm755 dist/aurix.js /usr/bin/aurix
 | `fastfetch`     | The system summary pane                           |
 | `ffmpeg`        | Album colors for the lyrics (optional)            |
 | `pango`         | Lyrics in non-latin scripts (optional)            |
-| `wezterm`       | Windows only: the dashboard window                |
+| `wezterm`       | Windows only: the dashboard window when no native kitty is installed |
 
 ## Quick start
 
@@ -119,7 +121,7 @@ aurix detects the compositor from the session environment and asks it for the mo
 | Sway       | `SWAYSOCK`                        | Floating, centered, sized from the monitor          |
 | Niri       | `NIRI_SOCKET`                     | Tiled by default, floating when Window mode is set |
 | Other      | `XDG_CURRENT_DESKTOP`             | Tiled, the window manager decides                   |
-| Windows    | `win32`                           | One WezTerm window sized from the monitor           |
+| Windows    | `win32`                           | One kitty or WezTerm window sized from the monitor  |
 
 The `Window mode` setting overrides this: `float`, `tiled` or `auto`.
 
@@ -154,18 +156,23 @@ bindsym $mod+m exec aurix
 
 ## Windows
 
-On Windows aurix opens one WezTerm window, because WezTerm can draw the images that the clock and the lyrics are made of. kitty does not run on Windows.
+kitty has no official Windows build, so aurix picks the best terminal it can find:
 
-| Part         | How it works on Windows                                                        |
-| ------------ | ------------------------------------------------------------------------------ |
-| Window       | WezTerm with the kitty graphics protocol enabled, sized from your primary monitor |
-| Now playing  | Read from the Windows media session through PowerShell, any player that shows media controls works |
-| Panes        | `info`, `lyrics`, `clock` and `bubbles`. `cava` has no Windows build and is left out |
-| Lyrics color | `album` uses teal, album art colors are not read on Windows                    |
-| Settings     | `%APPDATA%\aurix\settings.json`, caches in `%LOCALAPPDATA%\aurix\cache`       |
-| Launcher     | The terminal you typed `aurix` in stays open                                   |
+1. **kitty**, when a native Windows build is installed. A community port exists at [ecstra/win-kitty](https://github.com/ecstra/win-kitty), it is not part of this project and not tested by it. aurix looks for `kitty.exe` on your PATH, in `Program Files`, in `%LOCALAPPDATA%\Programs` and in scoop. Set `AURIX_KITTY` to its full path if it lives somewhere else.
+2. **WezTerm**, when no kitty is found. The installer adds it with winget.
 
-Windows support is new. If a pane looks wrong in your WezTerm version, run `aurix doctor` and open an issue with its output.
+Both give the same dashboard. With kitty your own `kitty.conf` applies as it does on Linux, including font, colors and `background_opacity`. With WezTerm aurix reads your `kitty.conf` (and the files it includes) and carries over the font family, the foreground and background, the 16 colors, the cursor and selection colors, the padding, `hide_window_decorations` and `background_opacity`. When the opacity is below 1 the window also gets the Windows acrylic backdrop.
+
+| Part         | How it works on Windows                                                                 |
+| ------------ | --------------------------------------------------------------------------------------- |
+| Window       | kitty or WezTerm, sized from your primary monitor, the choice is the `Windows terminal` setting |
+| Now playing  | Read from the Windows media session through PowerShell, any player with media controls works |
+| Panes        | `info`, `lyrics`, `clock`, `bubbles` and the shell pane. `cava` has no Windows build and is left out |
+| Lyrics color | `album` uses teal, album art colors are not read on Windows                             |
+| Settings     | `%APPDATA%\aurix\settings.json`, caches in `%LOCALAPPDATA%\aurix\cache`                    |
+| Launcher     | The terminal you typed `aurix` in stays open                                            |
+
+`aurix doctor` shows which terminal was chosen. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
 
 ## Commands
 
@@ -202,10 +209,13 @@ Run `aurix settings`. Use the arrow keys or `hjkl`, `r` resets everything, `q` l
 
 | Section    | Option                  | Values                          | Default |
 | ---------- | ----------------------- | ------------------------------- | ------- |
-| Terminal   | Font size               | `auto`, 7 to 16                 | `auto`  |
-| Terminal   | Window mode             | `auto`, `float`, `tiled`        | `auto`  |
-| Terminal   | Window size             | 50% to 100% of the monitor      | 80%     |
+| Window     | Font size               | `auto`, 7 to 16                 | `auto`  |
+| Window     | Window mode             | `auto`, `float`, `tiled`        | `auto`  |
+| Window     | Window size             | 50% to 100% of the monitor      | 80%     |
 | Terminal   | Close launcher terminal | `on`, `off`                     | `on`    |
+| Terminal   | Shell pane              | `on`, `off`                     | `on`    |
+| Terminal   | Pane input              | `interactive`, `display`        | `interactive` |
+| Terminal   | Windows terminal        | `auto`, `kitty`, `wezterm` (Windows only) | `auto` |
 | Clock      | Clock format            | `auto`, `24h`, `12h`            | `auto`  |
 | Clock      | Clock font              | `pixel`, `rounded`              | `pixel` |
 | Clock      | Clock color             | eight colors                    | `teal`  |
@@ -218,7 +228,7 @@ Run `aurix settings`. Use the arrow keys or `hjkl`, `r` resets everything, `q` l
 | Bubbles    | Color, count, speed     | eight colors, 2 to 14, 0.25x to 3x | teal, 7, 1x |
 | Visualizer | Visualizer color        | eight colors                    | `teal`  |
 
-Changing font size, window mode or window size while the dashboard is open restarts it so the new layout applies.
+Changing font size, window mode, window size or the shell pane while the dashboard is open restarts it so the new layout applies. Pane input takes effect at once.
 
 <details>
 <summary><b>Config file</b></summary>
@@ -241,6 +251,27 @@ Settings live in `~/.config/aurix/settings.json` (`%APPDATA%\aurix\settings.json
 Caches (lyrics, generated fastfetch and cava configs) are in `~/.cache/aurix/`.
 
 </details>
+
+## Shell pane and keyboard
+
+The dashboard can hold a normal shell next to the panes, so opening aurix never takes your terminal away. It starts in your home folder and has the focus when the dashboard opens. On Linux it is a kitty window and uses your kitty shell setting, on Windows it is a WezTerm pane with your default shell. Turn it off with `Shell pane` in the settings.
+
+`Pane input` decides what the keyboard does in the other panes. Click a pane to focus it, then:
+
+| Key            | Action                                                    |
+| -------------- | --------------------------------------------------------- |
+| `space`        | Play or pause                                             |
+| `n` and `p`    | Next and previous track                                   |
+| `left`, `right`| Seek 5 seconds (Linux)                                    |
+| `up`, `down`   | Volume (Linux)                                            |
+| `[` and `]`    | Shift the lyrics timing by 0.25 seconds                   |
+| `f`            | Switch the clock font (clock pane)                        |
+| `+` and `-`    | More or fewer bubbles (bubbles pane)                      |
+| `r`            | Refresh the system summary (info pane)                    |
+| `q`            | Close the pane                                            |
+| `ctrl+c`       | Close the pane, always works                              |
+
+With `display` the panes ignore every key except `ctrl+c` and print nothing you type. The spectrum pane keeps the keys of cava itself.
 
 ## Clock
 
@@ -271,6 +302,8 @@ aurix update            # install it, then run: aurix restart
 | Lyrics stay empty             | Run `playerctl metadata`. If it is empty no player is exposing MPRIS.           |
 | Window is not floating        | Set Window mode to `float`, then check `aurix doctor` shows your compositor.    |
 | Terminal does not close       | Set Close launcher terminal to `on`, it is skipped inside tmux, screen, zellij. |
+| Keys do nothing in a pane     | Click the pane to focus it and set Pane input to `interactive`.                 |
+| I want a clean dashboard      | Set Shell pane to `off` and Pane input to `display`.                            |
 | 12 or 24 hour is wrong        | Set Clock format to `12h` or `24h`, or fix `LC_TIME` for your locale.           |
 | Spectrum pane exits at once   | Install `cava` and make sure some audio is playing.                             |
 
@@ -280,7 +313,7 @@ aurix update            # install it, then run: aurix restart
 aurix/
 ├── src/
 │   ├── main.ts        command router
-│   ├── core/          meta, config, system detection, kitty graphics, Windows media session, pixel font, helpers
+│   ├── core/          meta, config, system detection, keyboard controls, kitty graphics, Windows media session, pixel font, helpers
 │   ├── cli/           launcher, Windows launcher, settings screen, updater, doctor, help
 │   └── panes/         clock, lyrics, bubbles, cava, info
 ├── packaging/         PKGBUILD for makepkg and the pacman repository

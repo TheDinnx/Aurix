@@ -1,4 +1,4 @@
-.TH AURIX 1 "December 2026" "aurix 1.2.0" "User Commands"
+.TH AURIX 1 "December 2026" "aurix 1.3.0" "User Commands"
 .SH NAME
 aurix \- an ambient dashboard for Hyprland, Niri and Sway
 .SH SYNOPSIS
@@ -6,7 +6,7 @@ aurix \- an ambient dashboard for Hyprland, Niri and Sway
 [\fIcommand\fR] [\fB\-\-keep\fR]
 .SH DESCRIPTION
 .B aurix
-opens one kitty window that holds a pixel clock, time-synced lyrics, floating bubbles,
+opens one kitty window that holds a shell, a pixel clock, time-synced lyrics, floating bubbles,
 an audio spectrum and a fastfetch summary.
 The compositor and the monitor are detected, the window is placed for you,
 and the terminal the command was typed in is closed afterwards.
@@ -46,6 +46,20 @@ Keep the launching terminal open instead of closing it.
 .TP
 .B \-\-version
 Print the version and license.
+.SH SHELL PANE AND KEYBOARD
+The dashboard can include a normal shell pane, controlled by the
+.B Shell pane
+setting.
+The
+.B Pane input
+setting chooses between
+.B interactive
+and
+.BR display .
+In interactive mode a focused pane reacts to: space (play or pause), n and p (next and previous),
+the arrow keys (seek and volume), [ and ] (lyrics timing), f (clock font), + and \- (bubbles),
+r (refresh the summary) and q (close the pane).
+In display mode only ctrl+c is handled.
 .SH COMPOSITORS
 Hyprland, Sway and Niri are detected from their environment variables.
 On Hyprland and Sway the window floats, is centered and sized as a percentage of the monitor.
@@ -55,7 +69,9 @@ setting is
 .BR float .
 Other sessions use tiled placement.
 .SH WINDOWS
-On Windows aurix opens one WezTerm window with the kitty graphics protocol enabled.
+On Windows aurix opens one kitty window when a native kitty build is installed, and one WezTerm window otherwise.
+The WezTerm window takes the font, colors, padding and opacity from kitty.conf.
+The \fBWindows terminal\fR setting overrides the choice.
 The playing track is read from the Windows media session.
 The info, lyrics, clock and bubbles panes are shown, cava is not available.
 Settings are stored in %APPDATA%\\aurix\\settings.json.
@@ -76,7 +92,7 @@ Settings. Edit it by hand or through
 .I ~/.cache/aurix/
 Cached lyrics and generated kitty, fastfetch and cava configuration.
 .SH DEPENDENCIES
-nodejs, kitty, playerctl, cava and fastfetch. On Windows: nodejs, wezterm and fastfetch.
+nodejs, kitty, playerctl, cava and fastfetch. On Windows: nodejs, fastfetch and kitty or wezterm.
 .SH AUTHOR
 MX <https://github.com/TheDinnx>
 .SH COPYRIGHT

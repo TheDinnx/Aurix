@@ -1,9 +1,37 @@
 # Changelog
 
 All notable changes to this project are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.2.0/) and the project uses [Semantic Versioning](https://semver.org/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.3.0] - 2026-12-16
+
+### Added
+
+- Shell pane: a normal terminal inside the dashboard, focused on start, switchable in the settings and available on Linux and Windows.
+- Pane input setting: keyboard control of the panes with play, pause, skip, seek, volume, lyrics timing, clock font, bubble count, refresh and close, or `display` to ignore the keys.
+- Media actions on Windows through the Windows media session.
+- Windows now runs in a native kitty build when one is installed and falls back to WezTerm, with a `Windows terminal` setting to force either.
+- WezTerm on Windows takes the font, colors, padding and opacity from your `kitty.conf`, with an acrylic backdrop when the window is transparent.
+- Settings sections `Window` and `Terminal`, the terminal section holds the launcher, shell pane and keyboard options.
+
+### Fixed
+
+- `install.sh` failed with `work: unbound variable` after building.
+- `install.sh` stopped with a file conflict when `/usr/bin/aurix` had been copied there by hand, it now replaces that file.
+- `install.sh` used whatever checkout was in the current folder, now it only uses the checkout the script itself lives in.
+- `install.sh` needed a published git tag, it now builds from the downloaded sources.
+- `install.ps1` failed when PowerShell blocked `npm.ps1`, it now calls `npm.cmd`.
+- The README told you to `cd aurix` after cloning `Aurix`.
+- Settings are written atomically, so a pane can no longer read a half written file and flash the defaults.
+- Reading the pixel size of the terminal no longer resets the keyboard mode of a pane.
 
 ## [1.2.0] - 2026-12-16
+
+### Changed
+
+- Published a second time with the same features as 1.1.0 after the release script ran again, the installer bugs fixed in the next release were still present.
+
+## [1.1.0] - 2026-12-16
 
 ### Added
 
