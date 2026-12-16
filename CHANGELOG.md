@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.1] - 2026-12-16
+
+### Fixed
+- The Windows installer copies a recent `conpty.dll` and `OpenConsole.exe` next to `kitty.exe`, so the clock, bubbles and lyrics images are drawn instead of printed as text.
+- The window opens maximized instead of fullscreen, which keeps the transparent window covering the whole screen.
+- `aurix doctor` reports whether `conpty.dll` is present next to kitty.
+- The README documents the `kitty.conf` location on Windows, `%USERPROFILE%\.config\kitty\`.
+
 ## [1.5.0] - 2026-12-16
 
 ### Added
