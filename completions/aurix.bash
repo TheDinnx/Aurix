@@ -5,16 +5,20 @@ _aurix() {
 
   case "$previous" in
     pane)
-      mapfile -t COMPREPLY < <(compgen -W "cover clock lyrics cava fastfetch" -- "$current")
+      mapfile -t COMPREPLY < <(compgen -W "info lyrics clock bubbles cava" -- "$current")
       return
       ;;
     update)
       mapfile -t COMPREPLY < <(compgen -W "--check" -- "$current")
       return
       ;;
+    start | restart)
+      mapfile -t COMPREPLY < <(compgen -W "--keep" -- "$current")
+      return
+      ;;
   esac
 
-  mapfile -t COMPREPLY < <(compgen -W "start stop restart settings update fastfetch pane --version --help" -- "$current")
+  mapfile -t COMPREPLY < <(compgen -W "start stop restart settings offset doctor update pane --keep --version --help" -- "$current")
 }
 
 complete -F _aurix aurix

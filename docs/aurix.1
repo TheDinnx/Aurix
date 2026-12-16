@@ -1,20 +1,21 @@
-.TH MARQUEE 1 "December 2026" "aurix 1.0.0" "User Commands"
+.TH AURIX 1 "December 2026" "aurix 1.1.0" "User Commands"
 .SH NAME
-aurix \- an ambient dashboard for your Hyprland desktop
+aurix \- an ambient dashboard for Hyprland, Niri and Sway
 .SH SYNOPSIS
 .B aurix
-[\fIcommand\fR]
+[\fIcommand\fR] [\fB\-\-keep\fR]
 .SH DESCRIPTION
 .B aurix
-turns a few kitty windows into an ambient dashboard: album cover, a large clock,
-time-synced lyrics, an audio spectrum and a fastfetch summary.
-Every pane is an independent terminal window, placed on screen by Hyprland window rules.
+opens one kitty window that holds a pixel clock, time-synced lyrics, floating bubbles,
+an audio spectrum and a fastfetch summary.
+The compositor and the monitor are detected, the window is placed for you,
+and the terminal the command was typed in is closed afterwards.
 .PP
 Without a command, aurix shows the dashboard, or closes it when it is already open.
 .SH COMMANDS
 .TP
 .B start
-Open every enabled pane.
+Open every pane.
 .TP
 .B stop
 Close the dashboard.
@@ -25,51 +26,57 @@ Close and reopen all panes.
 .B settings
 Open the interactive settings screen. Changes apply to running panes immediately.
 .TP
+.BI offset " seconds"
+Shift the lyrics timing, from -3 to 3 seconds.
+.TP
+.B doctor
+Print the detected compositor, monitor, font size, window mode, clock format and missing tools.
+.TP
 .B update
-Check GitHub for a newer version and install it through yay or paru.
+Install the newest version through the pacman repository or the installer.
 Use
 .B update \-\-check
 to only report.
 .TP
-.B fastfetch
-Print fastfetch using the text and logo configured in the settings.
-.TP
 .BI pane " name"
-Run one pane in the current terminal. Valid names are cover, clock, lyrics, cava and fastfetch.
+Run one pane in the current terminal. Valid names are info, lyrics, clock, bubbles and cava.
+.TP
+.B \-\-keep
+Keep the launching terminal open instead of closing it.
 .TP
 .B \-\-version
 Print the version and license.
-.SH PANE INPUT
-The setting
-.B layout.input
-decides how panes treat the keyboard.
-In
-.B display
-mode every key is ignored and nothing is echoed. In
-.B interactive
-mode the following keys work inside any pane:
-.TS
-tab(:);
-l l.
-space:play or pause
-n, p:next or previous track
-left, right:seek
-up, down:volume
-[ and ]:shift lyrics timing by 50 ms
-f:cycle the clock font
-r:refresh fastfetch
-q:close the pane
-.TE
+.SH COMPOSITORS
+Hyprland, Sway and Niri are detected from their environment variables.
+On Hyprland and Sway the window floats, is centered and sized as a percentage of the monitor.
+On Niri it is tiled unless the
+.B Window mode
+setting is
+.BR float .
+Other sessions use tiled placement.
+.SH WINDOWS
+On Windows aurix opens one WezTerm window with the kitty graphics protocol enabled.
+The playing track is read from the Windows media session.
+The info, lyrics, clock and bubbles panes are shown, cava is not available.
+Settings are stored in %APPDATA%\\aurix\\settings.json.
+.SH CLOCK
+The clock format
+.B auto
+reads the time format of the system locale and shows a 12 or 24 hour clock accordingly.
+The font is either
+.B pixel
+or
+.BR rounded .
 .SH FILES
 .TP
-.I ~/.config/aurix/config.json
+.I ~/.config/aurix/settings.json
 Settings. Edit it by hand or through
 .BR "aurix settings" .
 .TP
 .I ~/.cache/aurix/
-Cached lyrics, covers and generated fastfetch and cava configuration.
+Cached lyrics and generated kitty, fastfetch and cava configuration.
 .SH DEPENDENCIES
-nodejs, kitty, playerctl, cava and fastfetch. Hyprland is needed for floating layouts.
+nodejs, kitty, playerctl, cava and fastfetch. On Windows: nodejs, wezterm and fastfetch.
 .SH AUTHOR
 MX <https://github.com/TheDinnx>
 .SH COPYRIGHT
