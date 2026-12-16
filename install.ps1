@@ -9,6 +9,10 @@ function Say($text) {
   Write-Host "==> $text" -ForegroundColor Cyan
 }
 
+function Warn($text) {
+  Write-Host "==> $text" -ForegroundColor Yellow
+}
+
 function Has($command) {
   return [bool](Get-Command $command -ErrorAction SilentlyContinue)
 }
@@ -46,6 +50,57 @@ function NodeOk {
   return $major -ge 20
 }
 
+function FindKitty {
+  if ($env:AURIX_KITTY -and (Test-Path $env:AURIX_KITTY)) {
+    return $env:AURIX_KITTY
+  }
+  $cmd = Get-Command 'kitty.exe' -ErrorAction SilentlyContinue
+  if ($cmd) {
+    return $cmd.Source
+  }
+  $keys = @(
+    'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  )
+  foreach ($key in $keys) {
+    foreach ($item in (Get-ItemProperty $key -ErrorAction SilentlyContinue)) {
+      if ($item.DisplayName -like '*kitty*' -and $item.InstallLocation -and (Test-Path $item.InstallLocation)) {
+        $hit = Get-ChildItem -Path $item.InstallLocation -Filter 'kitty.exe' -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($hit) {
+          return $hit.FullName
+        }
+      }
+    }
+  }
+  $places = @(
+    (Join-Path $env:ProgramFiles 'kitty\kitty.exe'),
+    (Join-Path $env:ProgramFiles 'win-kitty\kitty.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\kitty\kitty.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\win-kitty\kitty.exe'),
+    (Join-Path $env:USERPROFILE 'scoop\apps\kitty\current\kitty.exe')
+  )
+  foreach ($place in $places) {
+    if (Test-Path $place) {
+      return $place
+    }
+  }
+  return $null
+}
+
+function FindSetup {
+  $dirs = @($env:AURIX_KITTY_SETUP_DIR, $PSScriptRoot, (Get-Location).Path, (Join-Path $env:USERPROFILE 'Downloads'), (Join-Path $env:USERPROFILE 'Desktop'))
+  foreach ($dir in $dirs) {
+    if ($dir) {
+      $file = Join-Path $dir 'kitty-setup.exe'
+      if (Test-Path $file) {
+        return $file
+      }
+    }
+  }
+  return $null
+}
+
 if (-not (NodeOk)) {
   if (-not (Has 'winget')) {
     throw 'node 20 or newer is required and winget is not available'
@@ -55,10 +110,27 @@ if (-not (NodeOk)) {
   Refresh
 }
 
-if (-not (Has 'kitty') -and -not (Has 'wezterm') -and -not (Has 'wezterm-gui')) {
-  Ensure 'wezterm' 'wez.wezterm'
-}
 Ensure 'fastfetch' 'Fastfetch-cli.Fastfetch'
+
+$kitty = FindKitty
+if (-not $kitty) {
+  $setup = FindSetup
+  if ($setup) {
+    Say "installing kitty from $setup"
+    Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
+    Refresh
+    $kitty = FindKitty
+  }
+}
+
+if ($kitty) {
+  Say "kitty found at $kitty"
+  [Environment]::SetEnvironmentVariable('AURIX_KITTY', $kitty, 'User')
+  $env:AURIX_KITTY = $kitty
+}
+else {
+  Warn 'kitty was not found, put kitty-setup.exe in Downloads or next to this script and run the installer again'
+}
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ('aurix-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
@@ -82,7 +154,7 @@ try {
 
   New-Item -ItemType Directory -Path $bin -Force | Out-Null
   Copy-Item -Path (Join-Path $src.FullName 'dist\aurix.js') -Destination (Join-Path $bin 'aurix.js') -Force
-  Set-Content -Path (Join-Path $bin 'aurix.cmd') -Value "@echo off`r`nnode `"%~dp0aurix.js`" %*" -Encoding ASCII
+  Set-Content -Path (Join-Path $bin 'aurix.cmd') -Value "@echo off`r`nchcp 65001 >nul`r`nnode `"%~dp0aurix.js`" %*" -Encoding ASCII
 
   $userPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
   if (($userPath -split ';') -notcontains $bin) {
