@@ -37,7 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Niri support next to Hyprland and Sway, with compositor and monitor detection.
 - Floating window placement on Hyprland, Sway and Niri, sized as a percentage of the monitor.
-- Windows support: one WezTerm window with the kitty graphics protocol, the playing track read from the Windows media session through PowerShell, and an `install.ps1` installer.
+- Windows support: one kitty window, the playing track read from the Windows media session through PowerShell, and an `install.ps1` installer.
 - `aurix` closes the terminal it was typed in once the dashboard is open, with the `--keep` flag and a setting to opt out.
 - Clock format `auto` follows the 12 or 24 hour setting of the system locale, with an AM or PM marker in 12 hour mode.
 - Pixel font for the clock time, with the rounded font still available.
