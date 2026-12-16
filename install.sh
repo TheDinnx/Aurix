@@ -38,6 +38,25 @@ uninstall() {
   say "aurix removed"
 }
 
+remove_old() {
+  local file holder
+  for file in /usr/local/bin/aurix "$HOME/.local/bin/aurix" /usr/bin/aurix; do
+    [ -e "$file" ] || [ -L "$file" ] || continue
+    if holder="$(pacman -Qoq "$file" 2>/dev/null)"; then
+      [ "$holder" != "$pkg" ] || continue
+      say "removing the old package $holder"
+      sudo pacman -Rns "$holder"
+    else
+      say "removing the old $file"
+      if [ -w "$(dirname "$file")" ]; then
+        rm -f "$file"
+      else
+        sudo rm -f "$file"
+      fi
+    fi
+  done
+}
+
 install_arch() {
   local src="$1"
   say "installing build tools"
@@ -46,14 +65,11 @@ install_arch() {
   git -C "$src" archive --format=tar.gz --prefix="${pkg}/" -o "$work/build/${pkg}.tar.gz" HEAD
   sed "s|^source=.*|source=(\"${pkg}.tar.gz\")|" "$src/packaging/PKGBUILD" >"$work/build/PKGBUILD"
   (cd "$work/build" && makepkg -s)
-  local built overwrite=()
+  local built
   built="$(cd "$work/build" && makepkg --packagelist | head -n1)"
   [ -f "$built" ] || fail "the package was not built"
-  if [ -e /usr/bin/aurix ] && ! pacman -Qo /usr/bin/aurix >/dev/null 2>&1; then
-    say "replacing the aurix that was copied to /usr/bin by hand"
-    overwrite=(--overwrite /usr/bin/aurix)
-  fi
-  sudo pacman -U "${overwrite[@]}" "$built"
+  remove_old
+  sudo pacman -U "$built"
 }
 
 install_user() {
