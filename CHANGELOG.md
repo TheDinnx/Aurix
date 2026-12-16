@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-16
+
+### Changed
+- Windows runs only in kitty, the WezTerm backend is gone.
+- The `Windows terminal` setting accepts `auto` or `kitty`.
+- The Windows installer downloads win-kitty v0.51.1-win.1 and installs it silently.
+- kitty starts without focus following the mouse and with a steady cursor.
+
+### Removed
+- WezTerm detection, configuration and process handling.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
