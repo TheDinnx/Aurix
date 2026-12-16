@@ -4,6 +4,7 @@ $owner = 'TheDinnx'
 $name = 'Aurix'
 $root = Join-Path $env:LOCALAPPDATA 'aurix'
 $bin = Join-Path $root 'bin'
+$app = Join-Path $root 'app'
 $kittyUrl = 'https://github.com/ecstra/win-kitty/releases/download/v0.51.1-win.1/kitty-setup.exe'
 
 function Say($text) {
@@ -159,8 +160,10 @@ try {
   }
 
   New-Item -ItemType Directory -Path $bin -Force | Out-Null
-  Copy-Item -Path (Join-Path $src.FullName 'dist\aurix.js') -Destination (Join-Path $bin 'aurix.js') -Force
-  Set-Content -Path (Join-Path $bin 'aurix.cmd') -Value "@echo off`r`nchcp 65001 >nul`r`nnode `"%~dp0aurix.js`" %*" -Encoding ASCII
+  New-Item -ItemType Directory -Path $app -Force | Out-Null
+  Copy-Item -Path (Join-Path $src.FullName 'dist\aurix.js') -Destination (Join-Path $app 'aurix.js') -Force
+  Remove-Item -Path (Join-Path $bin 'aurix.js') -Force -ErrorAction SilentlyContinue
+  Set-Content -Path (Join-Path $bin 'aurix.cmd') -Value "@echo off`r`nchcp 65001 >nul`r`nnode `"%~dp0..\app\aurix.js`" %*" -Encoding ASCII
 
   $userPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
   if (($userPath -split ';') -notcontains $bin) {

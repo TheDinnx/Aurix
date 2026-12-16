@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-16
+
+### Fixed
+- The Windows installer keeps `aurix.js` in its own `app` folder so only `aurix.cmd` is named `aurix` on PATH.
+- This stops PowerShell from opening `aurix.js` with Windows Script Host instead of running the command.
+- The installer moves an existing `aurix.js` out of `bin` when it is updated.
+
 ## [1.4.0] - 2026-12-16
 
 ### Changed
