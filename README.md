@@ -61,6 +61,14 @@ Open PowerShell and run:
 irm https://raw.githubusercontent.com/TheDinnx/Aurix/main/install.ps1 | iex
 ```
 
+Or from `cmd.exe`:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/TheDinnx/Aurix/main/install.ps1 | iex"
+```
+
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, the installer also does it for you. It also downloads kitty and the JetBrainsMono Nerd Font.
+
 The installer uses winget to add Node.js 20+ and fastfetch, installs kitty from kitty-setup.exe, builds aurix, installs it to `%LOCALAPPDATA%\aurix\bin` and adds that folder to your user PATH. Open a new terminal afterwards and run `aurix settings`.
 
 ### Pacman repository (Arch Linux)
@@ -161,12 +169,12 @@ Your own `kitty.conf` applies as it does on Linux, including font, colors and `b
 
 | Part         | How it works on Windows                                                                              |
 | ------------ | ---------------------------------------------------------------------------------------------------- |
-| Window       | kitty, sized from your primary monitor                                                               |
+| Window       | kitty, fullscreen unless Window mode is `float`, transparent and borderless like on Linux |
 | Now playing  | Read from the Windows media session through PowerShell, any player with media controls works         |
 | Panes        | `info`, `lyrics`, `clock`, `bubbles` and the shell pane. `cava` has no Windows build and is left out |
 | Lyrics color | `album` uses teal, album art colors are not read on Windows                                          |
 | Settings     | `%APPDATA%\aurix\settings.json`, caches in `%LOCALAPPDATA%\aurix\cache`                              |
-| Launcher     | The terminal you typed `aurix` in stays open                                                         |
+| Launcher     | The terminal you typed `aurix` in closes once kitty is open, use `aurix --keep` to leave it open |
 
 `aurix doctor` shows which kitty was found. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
 

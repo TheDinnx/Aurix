@@ -114,6 +114,22 @@ if (-not (NodeOk)) {
 
 Ensure 'fastfetch' 'Fastfetch-cli.Fastfetch'
 
+try {
+  Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+}
+catch {
+  Warn 'could not relax the PowerShell execution policy'
+}
+
+if (Has 'winget') {
+  try {
+    & winget install --id DEVCOM.JetBrainsMonoNerdFont -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
+  }
+  catch {
+    Warn 'could not install JetBrainsMono Nerd Font'
+  }
+}
+
 $kitty = FindKitty
 if (-not $kitty) {
   $setup = FindSetup
@@ -164,6 +180,7 @@ try {
   Copy-Item -Path (Join-Path $src.FullName 'dist\aurix.js') -Destination (Join-Path $app 'aurix.js') -Force
   Remove-Item -Path (Join-Path $bin 'aurix.js') -Force -ErrorAction SilentlyContinue
   Set-Content -Path (Join-Path $bin 'aurix.cmd') -Value "@echo off`r`nchcp 65001 >nul`r`nnode `"%~dp0..\app\aurix.js`" %*" -Encoding ASCII
+  Remove-Item -Path (Join-Path $bin 'aurix.ps1') -Force -ErrorAction SilentlyContinue
 
   $userPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
   if (($userPath -split ';') -notcontains $bin) {
