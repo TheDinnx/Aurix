@@ -15,7 +15,7 @@ import { pad2, put } from "../core/util";
 import { running, start } from "./launcher";
 
 const NAME_W = 24;
-const VAL_W = 12;
+const VAL_W = 13;
 const BARS = "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588";
 const SAMPLE = ["Falling", "tears", "in", "the", "night"];
 
@@ -106,6 +106,10 @@ function preview(o: Option, v: Record<string, Value>, tick: number, screen: Moni
       out += fg(mix(light, dark, i / 25)) + BARS[Math.min(Math.floor(level * 8), 7)];
     }
     return out + RESET;
+  }
+  if (o.group === "Terminal") {
+    const closes = v.close_terminal === "on" ? "closes" : "stays";
+    return `${fg(TEXT)}shell pane ${v.shell_pane}  ${fg(DIM)}\u00b7${fg(TEXT)}  keys ${v.pane_input}  ${fg(DIM)}\u00b7${fg(TEXT)}  launcher ${closes}${RESET}`;
   }
   const size = v.font_size === "auto" ? `auto ${autoFont(screen)}pt` : `${v.font_size}pt`;
   return `${fg(TEXT)}${size}  ${fg(DIM)}\u00b7${fg(TEXT)}  ${v.window_mode}  ${fg(DIM)}\u00b7${fg(TEXT)}  ${v.window_size}%  ${fg(DIM)}\u00b7${fg(TEXT)}  ${screen.width}x${screen.height}${RESET}`;

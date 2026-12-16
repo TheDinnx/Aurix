@@ -1,10 +1,11 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
-import { CACHE, CLASS, Value, conf } from "../core/config";
+import { CACHE, CLASS, HOME, Value, conf } from "../core/config";
 import { WIN } from "../core/platform";
 import { Compositor, compositor, fontSize, monitor } from "../core/system";
 import { has, json, quote, sleep } from "../core/util";
+import { kittySettings, sessionSteps } from "./session";
 import { startWindows, windowsRunning, windowsStop } from "./windows";
 
 const SELF = fs.realpathSync(process.argv[1]);
@@ -96,33 +97,9 @@ export async function start(): Promise<void> {
   if (floating && kind === "hyprland") hyprland(w, h);
   if (floating && kind === "sway") sway(w, h);
   const file = path.join(CACHE, "session.conf");
-  const steps = [
-    "layout splits",
-    `launch --var pane=info ${ME} pane info`,
-    `launch --var pane=lyrics --location=vsplit --bias=54 ${ME} pane lyrics`,
-    "focus_matching_window var:pane=info",
-    `launch --var pane=clock --location=hsplit --bias=55 ${ME} pane clock`,
-    `launch --location=vsplit --bias=50 ${ME} pane bubbles`,
-    "focus_matching_window var:pane=lyrics",
-    `launch --location=hsplit --bias=52 ${ME} pane cava`,
-  ];
-  fs.writeFileSync(file, steps.join("\n") + "\n");
+  fs.writeFileSync(file, sessionSteps(o, ME, quote(HOME), true).join("\n") + "\n");
   const args = ["-f", "kitty", "--class", CLASS, "--session", file];
-  const settings = [
-    `font_size=${fontSize(o, screen)}`,
-    "enabled_layouts=splits",
-    "window_margin_width=3",
-    "window_border_width=1pt",
-    "active_border_color=#2a3140",
-    "inactive_border_color=#2a3140",
-    "inactive_text_alpha=1",
-    "mouse_hide_wait=0.01 60 1000 no",
-    "cursor_trail=0",
-    "confirm_os_window_close=0",
-    "remember_window_size=no",
-  ];
-  if (floating) settings.push(`initial_window_width=${w}`, `initial_window_height=${h}`);
-  for (const s of settings) args.push("-o", s);
+  for (const s of kittySettings(fontSize(o, screen), floating, w, h)) args.push("-o", s);
   const res = spawnSync("setsid", args, { stdio: "ignore" });
   if (res.error || res.status !== 0) {
     console.error("could not start kitty");
