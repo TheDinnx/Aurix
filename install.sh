@@ -5,10 +5,18 @@ owner="TheDinnx"
 name="Aurix"
 pkg="aurix-dash"
 url="https://github.com/${owner}/${name}.git"
+work=""
 
 say() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 fail() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1; }
+
+cleanup() {
+  if [ -n "$work" ]; then
+    rm -rf "$work"
+  fi
+}
+trap cleanup EXIT
 
 usage() {
   cat <<'USAGE'
@@ -31,12 +39,21 @@ uninstall() {
 }
 
 install_arch() {
-  local work="$1"
+  local src="$1"
   say "installing build tools"
   sudo pacman -S --needed base-devel git
   mkdir -p "$work/build"
-  cp "$2/packaging/PKGBUILD" "$work/build/PKGBUILD"
-  (cd "$work/build" && makepkg -si)
+  git -C "$src" archive --format=tar.gz --prefix="${pkg}/" -o "$work/build/${pkg}.tar.gz" HEAD
+  sed "s|^source=.*|source=(\"${pkg}.tar.gz\")|" "$src/packaging/PKGBUILD" >"$work/build/PKGBUILD"
+  (cd "$work/build" && makepkg -s)
+  local built overwrite=()
+  built="$(cd "$work/build" && makepkg --packagelist | head -n1)"
+  [ -f "$built" ] || fail "the package was not built"
+  if [ -e /usr/bin/aurix ] && ! pacman -Qo /usr/bin/aurix >/dev/null 2>&1; then
+    say "replacing the aurix that was copied to /usr/bin by hand"
+    overwrite=(--overwrite /usr/bin/aurix)
+  fi
+  sudo pacman -U "${overwrite[@]}" "$built"
 }
 
 install_user() {
@@ -65,26 +82,30 @@ main() {
     -h | --help) usage; exit 0 ;;
   esac
 
-  if [ ! -t 0 ] && [ -r /dev/tty ]; then
+  if [ ! -t 0 ] && (exec </dev/tty) 2>/dev/null; then
     exec </dev/tty
   fi
 
   need git || fail "git is required"
 
-  local work src
   work="$(mktemp -d)"
-  trap 'rm -rf "$work"' EXIT
 
-  if [ -f ./packaging/PKGBUILD ] && [ -f ./package.json ] && grep -q '"name": "aurix"' ./package.json; then
-    src="$PWD"
+  local here="" src
+  if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  fi
+
+  if [ -n "$here" ] && [ -f "$here/packaging/PKGBUILD" ] && [ -d "$here/.git" ]; then
+    src="$here"
+    say "using the checkout in $src"
   else
     say "downloading aurix"
-    git clone --quiet --depth 1 "$url" "$work/src"
+    git clone --quiet --depth 1 "$url" "$work/src" || fail "could not download $url"
     src="$work/src"
   fi
 
   if need pacman; then
-    install_arch "$work" "$src"
+    install_arch "$src"
   else
     install_user "$src"
   fi

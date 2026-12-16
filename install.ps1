@@ -55,7 +55,7 @@ if (-not (NodeOk)) {
   Refresh
 }
 
-if (-not (Has 'wezterm') -and -not (Has 'wezterm-gui')) {
+if (-not (Has 'kitty') -and -not (Has 'wezterm') -and -not (Has 'wezterm-gui')) {
   Ensure 'wezterm' 'wez.wezterm'
 }
 Ensure 'fastfetch' 'Fastfetch-cli.Fastfetch'
@@ -73,8 +73,8 @@ try {
   Say 'building aurix'
   Push-Location $src.FullName
   try {
-    Run 'npm' @('install', '--silent', '--no-audit', '--no-fund')
-    Run 'npm' @('run', '--silent', 'build')
+    Run 'npm.cmd' @('install', '--silent', '--no-audit', '--no-fund')
+    Run 'npm.cmd' @('run', '--silent', 'build')
   }
   finally {
     Pop-Location
