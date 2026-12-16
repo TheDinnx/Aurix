@@ -36,19 +36,25 @@ export const COLORS: Record<string, Color> = {
 };
 export const COLOR_NAMES = Object.keys(COLORS);
 
-export const GROUPS = ["Terminal", "Clock", "Lyrics", "Bubbles", "Visualizer"];
+export const GROUPS = ["Window", "Terminal", "Clock", "Lyrics", "Bubbles", "Visualizer"];
 
 export const OPTIONS: Option[] = [
-  { key: "font_size", name: "Font size", group: "Terminal", choices: ["auto", ...range(7, 17)] },
-  { key: "window_mode", name: "Window mode", group: "Terminal", choices: ["auto", "float", "tiled"] },
-  {
-    key: "window_size",
-    name: "Window size",
-    group: "Terminal",
-    choices: [50, 60, 70, 80, 90, 100],
-    unit: "%",
-  },
+  { key: "font_size", name: "Font size", group: "Window", choices: ["auto", ...range(7, 17)] },
+  { key: "window_mode", name: "Window mode", group: "Window", choices: ["auto", "float", "tiled"] },
+  { key: "window_size", name: "Window size", group: "Window", choices: [50, 60, 70, 80, 90, 100], unit: "%" },
   { key: "close_terminal", name: "Close launcher terminal", group: "Terminal", choices: ["on", "off"] },
+  { key: "shell_pane", name: "Shell pane", group: "Terminal", choices: ["on", "off"] },
+  { key: "pane_input", name: "Pane input", group: "Terminal", choices: ["interactive", "display"] },
+  ...(WIN
+    ? [
+        {
+          key: "windows_terminal",
+          name: "Windows terminal",
+          group: "Terminal",
+          choices: ["auto", "kitty", "wezterm"],
+        },
+      ]
+    : []),
   { key: "clock_format", name: "Clock format", group: "Clock", choices: ["auto", "24h", "12h"] },
   { key: "clock_font", name: "Clock font", group: "Clock", choices: ["pixel", "rounded"] },
   { key: "clock_color", name: "Clock color", group: "Clock", choices: COLOR_NAMES },
@@ -81,6 +87,9 @@ export const DEFAULTS: Record<string, Value> = {
   window_mode: "auto",
   window_size: 80,
   close_terminal: "on",
+  shell_pane: "on",
+  pane_input: "interactive",
+  windows_terminal: "auto",
   clock_format: "auto",
   clock_font: "pixel",
   clock_color: "teal",
@@ -96,7 +105,7 @@ export const DEFAULTS: Record<string, Value> = {
   cava_color: "teal",
 };
 
-export const TERMINAL_KEYS = ["font_size", "window_mode", "window_size"];
+export const TERMINAL_KEYS = ["font_size", "window_mode", "window_size", "shell_pane", "windows_terminal"];
 
 export function conf(): Record<string, Value> {
   let saved: Record<string, Value> = {};
@@ -115,5 +124,7 @@ export function conf(): Record<string, Value> {
 
 export function save(values: Record<string, Value>): void {
   fs.mkdirSync(path.dirname(SETTINGS), { recursive: true });
-  fs.writeFileSync(SETTINGS, JSON.stringify(values, null, 2));
+  const temp = `${SETTINGS}.${process.pid}.tmp`;
+  fs.writeFileSync(temp, JSON.stringify(values, null, 2));
+  fs.renameSync(temp, SETTINGS);
 }

@@ -107,6 +107,41 @@ function begin(): void {
   process.on("exit", () => proc.kill());
 }
 
+const CONTROL = String.raw`
+$ErrorActionPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+$asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*' })[0]
+function Await($operation, $type) {
+  $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+  $null = $task.Wait(-1)
+  $task.Result
+}
+$managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]
+$manager = Await ($managerType::RequestAsync()) $managerType
+$session = $manager.GetCurrentSession()
+if ($session) {
+  switch ('__ACTION__') {
+    'play-pause' { $null = Await ($session.TryTogglePlayPauseAsync()) ([bool]) }
+    'next' { $null = Await ($session.TrySkipNextAsync()) ([bool]) }
+    'previous' { $null = Await ($session.TrySkipPreviousAsync()) ([bool]) }
+  }
+}
+`;
+
+export function smtcControl(action: "play-pause" | "next" | "previous"): void {
+  const encoded = Buffer.from(CONTROL.replace("__ACTION__", action), "utf16le").toString("base64");
+  const proc = spawn(
+    "powershell",
+    ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
+    {
+      stdio: "ignore",
+      windowsHide: true,
+    },
+  );
+  proc.on("error", () => undefined);
+}
+
 export function smtc(): Track {
   if (!child && now() - launched > 5) begin();
   return { ...latest, pos: latest.pos + (latest.playing ? now() - received : 0) };

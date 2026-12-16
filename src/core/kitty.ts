@@ -9,11 +9,13 @@ function queryPixels(cols: number, rows: number): Promise<[number, number]> {
       return;
     }
     let buf = "";
+    const wasRaw = process.stdin.isRaw;
+    const shared = process.stdin.listenerCount("data") > 0;
     const done = (v: [number, number]): void => {
       clearTimeout(timer);
       process.stdin.off("data", onData);
-      process.stdin.setRawMode(false);
-      process.stdin.pause();
+      process.stdin.setRawMode(wasRaw);
+      if (!shared) process.stdin.pause();
       resolve(v);
     };
     const onData = (d: Buffer): void => {
