@@ -1,0 +1,51 @@
+name: pacman-repo
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install tools
+        run: |
+          pacman -Syu --noconfirm --needed git github-cli sudo
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          git config --global --add safe.directory '*'
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          mkdir -p /tmp/build
+          cp packaging/PKGBUILD /tmp/build/PKGBUILD
+          chown -R builder /tmp/build
+          cd /tmp/build
+          sudo -u builder makepkg -s --noconfirm
+
+      - name: Create repository database
+        run: |
+          mkdir -p /tmp/repo
+          cp /tmp/build/*.pkg.tar.zst /tmp/repo/
+          cd /tmp/repo
+          repo-add aurix.db.tar.gz ./*.pkg.tar.zst
+          cp --remove-destination aurix.db.tar.gz aurix.db
+          cp --remove-destination aurix.files.tar.gz aurix.files
+          rm -f ./*.old
+
+      - name: Publish repository release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view repo --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create repo --repo "$GITHUB_REPOSITORY" --title "pacman repository" --notes "Binary pacman repository for aurix. Add it to /etc/pacman.conf, the README explains how." --prerelease
+          gh release upload repo --repo "$GITHUB_REPOSITORY" --clobber /tmp/repo/*

@@ -1,13 +1,22 @@
-pkgname=aurix-git
-pkgver=1.0.1
+pkgname=aurix-dash
+pkgver=1.1.0
 pkgrel=1
-pkgdesc="Ambient Hyprland dashboard: synced lyrics, cover, clock, cava and fastfetch in kitty windows"
+pkgdesc="Ambient dashboard for Hyprland, Niri and Sway: synced lyrics, pixel clock, bubbles, cava and fastfetch in kitty"
 arch=('any')
-url="https://github.com/TheDinnx/aurix"
+url="https://github.com/TheDinnx/Aurix"
 license=('MIT')
 depends=('nodejs>=20' 'kitty' 'playerctl' 'cava' 'fastfetch')
-optdepends=('hyprland: floating dashboard layout')
 makedepends=('esbuild' 'git')
+optdepends=(
+  'hyprland: floating window placement'
+  'niri: floating window placement'
+  'sway: floating window placement'
+  'ffmpeg: album colors for the lyrics'
+  'imagemagick: album colors and lyrics in other scripts'
+  'pango: lyrics in non-latin scripts'
+)
+provides=('aurix')
+conflicts=('aurix')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 
