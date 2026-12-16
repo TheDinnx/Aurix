@@ -237,21 +237,18 @@ function paintPixel(
   if (face.dated) write(canvas, width, height, face.date, dateTall, top + tall + dateGap, face.color, 170);
 }
 
-function paintRounded(canvas: Buffer, width: number, height: number, face: Face): void {
-  const label = face.time;
-  const tall = Math.max(Math.trunc(Math.min((width * 0.82) / (label.length * 0.82), height * 0.36)), 8);
-  const small = Math.max(Math.trunc(tall * 0.2), 8);
-  const total = tall + (face.dated ? Math.trunc(tall * 0.35) + small : 0);
-  const top = Math.max(Math.floor((height - total) / 2) - Math.trunc(tall * 0.07), 0);
-  write(canvas, width, height, label, tall, top, face.color, 255);
-  if (face.dated)
-    write(canvas, width, height, face.date, small, top + Math.trunc(tall * 1.35), face.color, 170);
-  if (face.suffix) {
-    const cell = Math.max(Math.round(tall / 30), 1);
-    const mask = matrix(face.suffix, cell, false);
-    const x = Math.floor((width - mask.w) / 2);
-    stamp(canvas, width, height, mask, x, Math.max(top - mask.h - cell * 3, 0), face.color);
+function rounded(text: string, tall: number): Mask {
+  const glyphs = [...text].map((ch) => digit(ch, tall));
+  const gap = Math.trunc(tall * 0.13);
+  const w = glyphs.reduce((s, g) => s + g[0] + gap, -gap);
+  const h = Math.max(...glyphs.map((g) => g[1]));
+  const alpha = Buffer.alloc(w * h);
+  let at = 0;
+  for (const [wide, high, bits] of glyphs) {
+    for (let y = 0; y < high; y++) bits.copy(alpha, y * w + at, y * wide, (y + 1) * wide);
+    at += wide + gap;
   }
+  return { w, h, alpha };
 }
 
 function stamp(
@@ -300,7 +297,11 @@ async function paintStyled(
   const custom = time !== null;
   const room = width * (face.suffix ? 0.6 : 0.66);
   const count = face.time.length;
-  if (!time && style === "dots") {
+  if (!time && style === "rounded") {
+    const tall = Math.floor(Math.min(room / (count * 0.82), height * 0.3));
+    time = rounded(face.time, Math.max(tall, 12));
+  }
+  if (!time && style === "nothing") {
     const units = matrix(face.time, 1, false).w;
     const cell = Math.max(Math.floor(Math.min((width * 0.74) / units, (height * 0.3) / 7)), 2);
     time = matrix(face.time, cell, true);
@@ -313,7 +314,6 @@ async function paintStyled(
     const row = Math.floor(Math.min(room / (blocksWidth(face.time) * 0.91), (height * 0.22) / 5));
     time = blocks(face.time, Math.max(row, 2));
   }
-  const cell = Math.max(Math.round(time.h / 45), 1);
   const small = Math.max(Math.round(time.h / 30), 1);
   const suffix = face.suffix ? matrix(face.suffix, small, false) : null;
   const gap = Math.round(time.h * 0.24);
@@ -321,7 +321,8 @@ async function paintStyled(
   if (face.dated) {
     const rows =
       custom && file ? await fontText(file, face.date, Math.max(Math.round(time.h * 0.24), 9)) : null;
-    date = rows ? fromRows(rows) : matrix(face.date, cell, false);
+    const dot = Math.max(Math.round(time.h / 36), 2);
+    date = rows ? fromRows(rows) : matrix(face.date, dot, dot > 2);
   }
   const extra = suffix ? suffix.w + small * 2 : 0;
   const top = Math.max(Math.floor((height - time.h - (date ? gap + date.h : 0)) / 2), 0);
@@ -377,7 +378,6 @@ export async function clockPane(): Promise<void> {
       };
       const canvas = Buffer.alloc(width * height * 4);
       if (o.clock_font === "classic") paintPixel(canvas, width, height, font, face);
-      else if (o.clock_font === "rounded") paintRounded(canvas, width, height, face);
       else await paintStyled(canvas, width, height, String(o.clock_font), face);
       show(canvas, width, height);
     }

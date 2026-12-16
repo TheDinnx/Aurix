@@ -19,7 +19,7 @@ const BLOCKS: Record<string, string> = {
 };
 
 const DOTS: Record<string, string> = {
-  "0": "01110100011001110101110011000101110",
+  "0": "01110100011000110001100011000101110",
   "1": "00100011000010000100001000010001110",
   "2": "01110100010000100010001000100011111",
   "3": "11110000010000101110000010000111110",
@@ -132,7 +132,7 @@ export function matrix(text: string, cell: number, round: boolean): Mask {
       for (let y = 0; y < cell; y++) {
         for (let x = 0; x < cell; x++) {
           const far = Math.hypot(x + 0.5 - cell / 2, y + 0.5 - cell / 2);
-          const cover = round ? Math.max(0, Math.min(1, cell * 0.46 - far + 0.5)) : 1;
+          const cover = round ? Math.max(0, Math.min(1, cell * 0.44 - far + 0.5)) : 1;
           put(m, left + x, top + y, Math.round(cover * 255));
         }
       }

@@ -74,7 +74,7 @@ export const OPTIONS: Option[] = [
     name: "Clock font",
     group: "Clock",
     get choices(): Value[] {
-      return ["blocks", "dots", "segment", "classic", "rounded", ...userFonts().keys()];
+      return ["nothing", "blocks", "segment", "classic", "rounded", ...userFonts().keys()];
     },
   },
   { key: "clock_color", name: "Clock color", group: "Clock", choices: COLOR_NAMES },
@@ -119,7 +119,7 @@ export const DEFAULTS: Record<string, Value> = {
   pane_input: "interactive",
   windows_terminal: "auto",
   clock_format: "auto",
-  clock_font: "blocks",
+  clock_font: "nothing",
   clock_color: "teal",
   clock_seconds: "off",
   clock_ampm: "off",

@@ -66,6 +66,14 @@ function gradient(text: string, tick: number, colors: Color[]): string {
   );
 }
 
+const PANEL: Color = [38, 45, 58];
+
+function chips(items: [string, string][]): string {
+  return items
+    .map(([label, value]) => `${bg(PANEL)}${fg(DIM)} ${label} ${fg(WHITE)}\x1b[1m${value} ${RESET}`)
+    .join("  ");
+}
+
 function preview(o: Option, v: Record<string, Value>, tick: number, screen: Monitor): string {
   const color = (key: string): Color => COLORS[String(v[key])] ?? COLORS.teal;
   if (o.group === "Clock") {
@@ -108,11 +116,19 @@ function preview(o: Option, v: Record<string, Value>, tick: number, screen: Moni
     return out + RESET;
   }
   if (o.group === "Terminal") {
-    const closes = v.close_terminal === "on" ? "closes" : "stays";
-    return `${fg(TEXT)}top shell ${v.shell_pane}  ${fg(DIM)}\u00b7${fg(TEXT)}  keys ${v.pane_input}  ${fg(DIM)}\u00b7${fg(TEXT)}  launcher ${closes}${RESET}`;
+    return chips([
+      ["shell", String(v.shell_pane)],
+      ["keys", String(v.pane_input)],
+      ["launcher", v.close_terminal === "on" ? "closes" : "stays"],
+    ]);
   }
-  const size = v.font_size === "auto" ? `auto ${autoFont(screen)}pt` : `${v.font_size}pt`;
-  return `${fg(TEXT)}${size}  ${fg(DIM)}\u00b7${fg(TEXT)}  ${v.window_mode}  ${fg(DIM)}\u00b7${fg(TEXT)}  ${v.window_size}%  ${fg(DIM)}\u00b7${fg(TEXT)}  ${screen.width}x${screen.height}${RESET}`;
+  const size = v.font_size === "auto" ? `${autoFont(screen)}pt auto` : `${v.font_size}pt`;
+  return chips([
+    ["font", size],
+    ["mode", String(v.window_mode)],
+    ["size", `${v.window_size}%`],
+    ["screen", `${screen.width}\u00d7${screen.height}`],
+  ]);
 }
 
 function row(
@@ -196,7 +212,10 @@ function frame(
         ? header(item.group, accent)
         : row(OPTIONS[item.index as number], item.index === selected, values, tick, accent, flash);
   });
-  lines[height - 3] = `${fg(DIM)}preview${RESET}  ${preview(OPTIONS[selected], values, tick, screen)}`;
+  lines[height - 3] =
+    selected < 0
+      ? `${fg(DIM)}press \u2191 or \u2193 to choose a setting${RESET}`
+      : `${fg(accent)}\u258c${fg(DIM)}preview${RESET}  ${preview(OPTIONS[selected], values, tick, screen)}`;
   lines[height - 2] = `${fg(TEXT)}${note}${RESET}`;
   lines[height - 1] =
     `${fg(DIM)}\u2191\u2193 select   \u2190\u2192 change   a add font   f default fonts   r reset   q quit${RESET}`;
@@ -210,7 +229,7 @@ export async function settingsMenu(): Promise<void> {
   const before = conf();
   const screen = monitor();
   let values = conf();
-  let selected = 0;
+  let selected = -1;
   let tick = 0;
   let flash: Flash = { dir: 0, until: 0 };
   const n = OPTIONS.length;
@@ -222,6 +241,7 @@ export async function settingsMenu(): Promise<void> {
   };
   const change = (step: number): void => {
     const o = OPTIONS[selected];
+    if (!o) return;
     const idx = o.choices.indexOf(values[o.key]);
     values[o.key] = o.choices[(idx + step + o.choices.length) % o.choices.length];
     flash = { dir: step, until: tick + 4 };
@@ -263,7 +283,7 @@ export async function settingsMenu(): Promise<void> {
         resolve();
         return;
       }
-      if (s === "\x1b[A" || s === "k") selected = (selected - 1 + n) % n;
+      if (s === "\x1b[A" || s === "k") selected = selected <= 0 ? n - 1 : selected - 1;
       else if (s === "\x1b[B" || s === "j") selected = (selected + 1) % n;
       else if (s === "\x1b[D" || s === "h") change(-1);
       else if (s === "\x1b[C" || s === "l" || s === "\r" || s === " ") change(1);
