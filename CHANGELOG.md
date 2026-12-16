@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-16
+
+### Added
+- Windows opens kitty fullscreen and borderless unless Window mode is `float`.
+- The installer adds JetBrainsMono Nerd Font and aurix uses it when it is installed.
+- The terminal you launched aurix from closes once kitty is open, `aurix --keep` leaves it open.
+- The README has an install command for `cmd.exe`.
+
+### Fixed
+- The installer sets the CurrentUser PowerShell execution policy and removes a stale `aurix.ps1`, which fixes the error about scripts being disabled.
+
 ## [1.4.1] - 2026-12-16
 
 ### Fixed
