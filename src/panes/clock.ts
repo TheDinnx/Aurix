@@ -1,5 +1,7 @@
-import { COLORS, Color, conf, save } from "../core/config";
+import { COLORS, Color, OPTIONS, conf, save, userFonts } from "../core/config";
 import { controls } from "../core/controls";
+import { Mask, blocks, blocksWidth, matrix, segments } from "../core/digits";
+import { fontText } from "../core/fonts";
 import { clear, pixels, show } from "../core/kitty";
 import { Glyph, glyphs } from "../core/pixelfont";
 import { hourCycle } from "../core/system";
@@ -9,7 +11,6 @@ type Pt = [number, number];
 
 const GLYPH_ROWS = 30;
 const GLYPH_GAP = 4;
-const DIM = 0.27;
 
 function arc(cx: number, cy: number, rx: number, ry: number, start: number, end: number): Pt[] {
   return Array.from({ length: 25 }, (_, i) => {
@@ -117,17 +118,14 @@ function write(
   top: number,
   color: Color,
   strength: number,
-  dimColon = false,
 ): void {
-  const chars = [...text];
-  const glyph = chars.map((c) => digit(c, tall));
+  const glyph = [...text].map((c) => digit(c, tall));
   const gap = Math.trunc(tall * 0.13);
   let x = Math.max(
     Math.floor((width - glyph.reduce((s, g) => s + g[0], 0) - gap * (glyph.length - 1)) / 2),
     0,
   );
-  glyph.forEach(([w, h, alpha], i) => {
-    const level = dimColon && chars[i] === ":" ? Math.floor(strength * DIM) : strength;
+  glyph.forEach(([w, h, alpha]) => {
     const cut = Math.max(Math.min(w, width - x), 0);
     for (let y = 0; y < Math.min(h, height - top); y++) {
       for (let c = 0; c < cut; c++) {
@@ -135,7 +133,7 @@ function write(
         canvas[o] = color[0];
         canvas[o + 1] = color[1];
         canvas[o + 2] = color[2];
-        canvas[o + 3] = Math.floor((alpha[y * w + c] * level) / 255);
+        canvas[o + 3] = Math.floor((alpha[y * w + c] * strength) / 255);
       }
     }
     x += w + gap;
@@ -190,14 +188,12 @@ function pixelText(
   y0: number,
   scale: number,
   color: Color,
-  dimColon: boolean,
 ): void {
   let x = x0;
   for (const ch of text) {
     const glyph = font.get(ch);
     if (!glyph) continue;
-    const alpha = dimColon && ch === ":" ? Math.floor(255 * DIM) : 255;
-    blit(canvas, width, height, glyph, x, y0, scale, color, alpha);
+    blit(canvas, width, height, glyph, x, y0, scale, color, 255);
     x += (glyph[0] + GLYPH_GAP) * scale;
   }
 }
@@ -207,7 +203,6 @@ interface Face {
   suffix: string;
   date: string;
   dated: boolean;
-  dim: boolean;
   color: Color;
 }
 
@@ -234,21 +229,10 @@ function paintPixel(
   const block = tall + (face.dated ? dateGap + dateTall : 0);
   const top = Math.max(Math.floor((height - block) / 2), 0);
   const left = Math.max(Math.floor((width - total) / 2), 0);
-  pixelText(canvas, width, height, font, face.time, left, top, px, face.color, face.dim);
+  pixelText(canvas, width, height, font, face.time, left, top, px, face.color);
   if (face.suffix) {
     const x = left + timeW + gap * px;
-    pixelText(
-      canvas,
-      width,
-      height,
-      font,
-      face.suffix,
-      x,
-      top + tall - GLYPH_ROWS * sp,
-      sp,
-      face.color,
-      false,
-    );
+    pixelText(canvas, width, height, font, face.suffix, x, top + tall - GLYPH_ROWS * sp, sp, face.color);
   }
   if (face.dated) write(canvas, width, height, face.date, dateTall, top + tall + dateGap, face.color, 170);
 }
@@ -259,14 +243,102 @@ function paintRounded(canvas: Buffer, width: number, height: number, face: Face)
   const small = Math.max(Math.trunc(tall * 0.2), 8);
   const total = tall + (face.dated ? Math.trunc(tall * 0.35) + small : 0);
   const top = Math.max(Math.floor((height - total) / 2) - Math.trunc(tall * 0.07), 0);
-  write(canvas, width, height, label, tall, top, face.color, 255, face.dim);
+  write(canvas, width, height, label, tall, top, face.color, 255);
   if (face.dated)
     write(canvas, width, height, face.date, small, top + Math.trunc(tall * 1.35), face.color, 170);
+  if (face.suffix) {
+    const cell = Math.max(Math.round(tall / 30), 1);
+    const mask = matrix(face.suffix, cell, false);
+    const x = Math.floor((width - mask.w) / 2);
+    stamp(canvas, width, height, mask, x, Math.max(top - mask.h - cell * 3, 0), face.color);
+  }
+}
+
+function stamp(
+  canvas: Buffer,
+  width: number,
+  height: number,
+  mask: Mask,
+  left: number,
+  top: number,
+  color: Color,
+): void {
+  for (let y = Math.max(-top, 0); y < Math.min(mask.h, height - top); y++) {
+    for (let x = Math.max(-left, 0); x < Math.min(mask.w, width - left); x++) {
+      const a = mask.alpha[y * mask.w + x];
+      if (!a) continue;
+      const o = ((top + y) * width + left + x) * 4;
+      canvas[o] = color[0];
+      canvas[o + 1] = color[1];
+      canvas[o + 2] = color[2];
+      canvas[o + 3] = a;
+    }
+  }
+}
+
+function fromRows(rows: Buffer[]): Mask {
+  return { w: rows[0].length, h: rows.length, alpha: Buffer.concat(rows) };
+}
+
+async function customMask(file: string, text: string, width: number, height: number): Promise<Mask | null> {
+  const probe = await fontText(file, text, 100);
+  if (!probe) return null;
+  const size = Math.floor(100 * Math.min((width * 0.76) / probe[0].length, (height * 0.36) / probe.length));
+  const rows = await fontText(file, text, Math.max(size, 8));
+  return rows ? fromRows(rows) : null;
+}
+
+async function paintStyled(
+  canvas: Buffer,
+  width: number,
+  height: number,
+  style: string,
+  face: Face,
+): Promise<void> {
+  const file = userFonts().get(style);
+  let time = file ? await customMask(file, face.time, width, height) : null;
+  const custom = time !== null;
+  const room = width * (face.suffix ? 0.6 : 0.66);
+  const count = face.time.length;
+  if (!time && style === "dots") {
+    const units = matrix(face.time, 1, false).w;
+    const cell = Math.max(Math.floor(Math.min((width * 0.74) / units, (height * 0.3) / 7)), 2);
+    time = matrix(face.time, cell, true);
+  }
+  if (!time && style === "segment") {
+    const tall = Math.floor(Math.min((room / count) * 1.55, height * 0.28));
+    time = segments(face.time, Math.max(tall, 12));
+  }
+  if (!time) {
+    const row = Math.floor(Math.min(room / (blocksWidth(face.time) * 0.91), (height * 0.22) / 5));
+    time = blocks(face.time, Math.max(row, 2));
+  }
+  const cell = Math.max(Math.round(time.h / 45), 1);
+  const small = Math.max(Math.round(time.h / 30), 1);
+  const suffix = face.suffix ? matrix(face.suffix, small, false) : null;
+  const gap = Math.round(time.h * 0.24);
+  let date: Mask | null = null;
+  if (face.dated) {
+    const rows =
+      custom && file ? await fontText(file, face.date, Math.max(Math.round(time.h * 0.24), 9)) : null;
+    date = rows ? fromRows(rows) : matrix(face.date, cell, false);
+  }
+  const extra = suffix ? suffix.w + small * 2 : 0;
+  const top = Math.max(Math.floor((height - time.h - (date ? gap + date.h : 0)) / 2), 0);
+  const left = Math.floor((width - time.w - extra) / 2);
+  stamp(canvas, width, height, time, left, top, face.color);
+  if (suffix)
+    stamp(canvas, width, height, suffix, left + time.w + small * 2, top + time.h - suffix.h, face.color);
+  if (date) {
+    const soft = face.color.map((c) => Math.round(c + (255 - c) * 0.55)) as Color;
+    stamp(canvas, width, height, date, Math.floor((width - date.w) / 2), top + time.h + gap, soft);
+  }
 }
 
 function cycleFont(): void {
   const values = conf();
-  values.clock_font = values.clock_font === "pixel" ? "rounded" : "pixel";
+  const choices = OPTIONS.find((o) => o.key === "clock_font")?.choices ?? [];
+  values.clock_font = choices[(choices.indexOf(values.clock_font) + 1) % choices.length];
   save(values);
 }
 
@@ -286,20 +358,9 @@ export async function clockPane(): Promise<void> {
     const hour = twelve ? d.getHours() % 12 || 12 : d.getHours();
     const time =
       `${pad2(hour)}:${pad2(d.getMinutes())}` + (o.clock_seconds === "on" ? `:${pad2(d.getSeconds())}` : "");
-    const suffix = twelve && o.clock_font === "pixel" ? (d.getHours() < 12 ? "AM" : "PM") : "";
+    const suffix = twelve && o.clock_ampm === "on" ? (d.getHours() < 12 ? "AM" : "PM") : "";
     const date = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    const dim = o.clock_blink === "on" && d.getSeconds() % 2 === 1;
-    const state = JSON.stringify([
-      time,
-      suffix,
-      date,
-      cols,
-      rows,
-      o.clock_color,
-      o.clock_date,
-      o.clock_font,
-      dim,
-    ]);
+    const state = JSON.stringify([time, suffix, date, cols, rows, o.clock_color, o.clock_date, o.clock_font]);
     if (state !== old) {
       old = state;
       const [width, height] = await pixels(cols, rows);
@@ -312,12 +373,12 @@ export async function clockPane(): Promise<void> {
         suffix,
         date,
         dated: o.clock_date === "on",
-        dim,
         color: COLORS[String(o.clock_color)],
       };
       const canvas = Buffer.alloc(width * height * 4);
-      if (o.clock_font === "pixel") paintPixel(canvas, width, height, font, face);
-      else paintRounded(canvas, width, height, face);
+      if (o.clock_font === "classic") paintPixel(canvas, width, height, font, face);
+      else if (o.clock_font === "rounded") paintRounded(canvas, width, height, face);
+      else await paintStyled(canvas, width, height, String(o.clock_font), face);
       show(canvas, width, height);
     }
     await sleep(200);

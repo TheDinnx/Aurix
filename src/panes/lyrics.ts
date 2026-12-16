@@ -1,10 +1,11 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import * as zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { COLORS, Color, conf } from "../core/config";
+import { COLORS, Color, conf, userFonts } from "../core/config";
 import { controls } from "../core/controls";
+import { dotted, matrix } from "../core/digits";
+import { fontText, readPng } from "../core/fonts";
 import { clear, pixels, show } from "../core/kitty";
 import { Glyph, glyphs } from "../core/pixelfont";
 import { WIN } from "../core/platform";
@@ -62,71 +63,32 @@ function pixelWord(font: Map<string, Glyph>, word: string): Buffer[] {
   return rows;
 }
 
-function readPng(file: string): Buffer[] | null {
-  try {
-    const data = fs.readFileSync(file);
-    let at = 8;
-    const parts: Buffer[] = [];
-    let info: Buffer | null = null;
-    while (at < data.length) {
-      const size = data.readUInt32BE(at);
-      const kind = data.toString("latin1", at + 4, at + 8);
-      const chunk = data.subarray(at + 8, at + 8 + size);
-      if (kind === "IHDR") info = chunk;
-      else if (kind === "IDAT") parts.push(chunk);
-      at += size + 12;
-    }
-    if (!info) return null;
-    const w = info.readUInt32BE(0);
-    const h = info.readUInt32BE(4);
-    const depth = info[8];
-    const mode = info[9];
-    if (depth !== 8 || ![0, 2, 4, 6].includes(mode) || info[12]) return null;
-    const step = [1, 0, 3, 0, 2, 0, 4][mode];
-    const raw = zlib.inflateSync(Buffer.concat(parts));
-    const stride = w * step;
-    const rows: Buffer[] = [];
-    let above = Buffer.alloc(stride);
-    for (let y = 0; y < h; y++) {
-      const kind = raw[y * (stride + 1)];
-      const row = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
-      for (let x = 0; x < stride; x++) {
-        const a = x >= step ? row[x - step] : 0;
-        const b = above[x];
-        const c = x >= step ? above[x - step] : 0;
-        if (kind === 1) row[x] = (row[x] + a) & 255;
-        else if (kind === 2) row[x] = (row[x] + b) & 255;
-        else if (kind === 3) row[x] = (row[x] + ((a + b) >> 1)) & 255;
-        else if (kind === 4) {
-          const p = a + b - c;
-          const pa = Math.abs(p - a);
-          const pb = Math.abs(p - b);
-          const pc = Math.abs(p - c);
-          const near = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-          row[x] = (row[x] + near) & 255;
-        }
-      }
-      above = row;
-      const out = Buffer.alloc(w);
-      for (let x = 0; x < w; x++) out[x] = row[x * step] > 100 ? 255 : 0;
-      rows.push(out);
-    }
-    return rows;
-  } catch {
-    return null;
-  }
+const wordCache = new Map<string, Buffer[] | null>();
+const FAMILIES: Record<string, string> = { serif: "Serif", mono: "Monospace" };
+
+function solid(rows: Buffer[]): Buffer[] {
+  return rows.map((r) => Buffer.from(r.map((v) => (v > 100 ? 255 : 0))));
 }
 
-const wordCache = new Map<string, Buffer[] | null>();
-async function systemWord(word: string): Promise<Buffer[] | null> {
-  if (wordCache.has(word)) return wordCache.get(word) ?? null;
+async function systemWord(word: string, style: string): Promise<Buffer[] | null> {
+  const key = style + "\u0000" + word;
+  if (wordCache.has(key)) return wordCache.get(key) ?? null;
+  const custom = userFonts().get(style);
+  if (custom) {
+    const drawn = await fontText(custom, word, 34);
+    if (drawn) {
+      wordCache.set(key, solid(drawn));
+      return solid(drawn);
+    }
+  }
+  const family = FAMILIES[style] ?? "Sans";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurix-"));
   const file = path.join(dir, "w.png");
   const tools: string[][] = [
     [
       "pango-view",
       "--no-display",
-      "--font=Sans Bold 34",
+      `--font=${family} Bold 34`,
       "--dpi=72",
       "--margin=0",
       "--background=#000000",
@@ -151,12 +113,13 @@ async function systemWord(word: string): Promise<Buffer[] | null> {
   let rows: Buffer[] | null = null;
   for (const t of tools) {
     await run(t[0], t.slice(1), undefined, { LC_ALL: "C.UTF-8" });
-    if (fs.existsSync(file)) rows = readPng(file);
+    const found = fs.existsSync(file) ? readPng(file) : null;
+    if (found) rows = solid(found);
     if (rows && rows.length) break;
     rows = null;
   }
   fs.rmSync(dir, { recursive: true, force: true });
-  wordCache.set(word, rows);
+  wordCache.set(key, rows);
   return rows;
 }
 
@@ -173,25 +136,49 @@ function splitLine(line: string): string[] {
   return words;
 }
 
+function dotWords(line: string): string[] | null {
+  const text = [
+    ...line
+      .toUpperCase()
+      .replace(/\u2019/g, "'")
+      .normalize("NFKD"),
+  ].filter((c) => !/\p{M}/u.test(c));
+  if (text.some((c) => !dotted(c) && !/[\p{P}\p{S}\p{Z}]/u.test(c))) return null;
+  return text
+    .filter((c) => dotted(c) || /\s/.test(c))
+    .join("")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function dotWord(word: string): Buffer[] {
+  const m = matrix(word, 5, true);
+  return Array.from({ length: m.h }, (_, y) =>
+    Buffer.from(m.alpha.subarray(y * m.w, (y + 1) * m.w).map((v) => (v > 100 ? 255 : 0))),
+  );
+}
+
 async function layout(
   font: Map<string, Glyph>,
   line: string,
   width: number,
   height: number,
+  style: string,
 ): Promise<Plan | null> {
-  let words = latin(font, line);
+  const drawn = style === "pixel" || style === "dots";
+  let words = style === "dots" ? dotWords(line) : drawn ? latin(font, line) : null;
   let sprites: Buffer[][] = [];
   let gap = 14;
   if (words === null) {
     words = splitLine(line);
     for (const w of words) {
-      const s = await systemWord(w);
+      const s = await systemWord(w, style);
       if (!s || !s.length) return null;
       sprites.push(s);
     }
     gap = 10;
   } else {
-    sprites = words.map((w) => pixelWord(font, w));
+    sprites = words.map((w) => (style === "dots" ? dotWord(w) : pixelWord(font, w)));
   }
   if (!sprites.length) return null;
   const rtl = RTL.test(line);
@@ -577,12 +564,12 @@ export async function lyricsPane(): Promise<void> {
     const music = line.replace(/^[ \u266a]+|[ \u266a]+$/g, "") === "" || at - when > 8;
     if (music) line = "\u266a MUSIC \u266a";
     const mode = music ? "wave" : options.lyrics_words === "on" ? "words" : "still";
-    const state = JSON.stringify([key, line, when, cols, rows, colors, mode]);
+    const state = JSON.stringify([key, line, when, cols, rows, colors, mode, options.lyrics_font]);
     if (state !== old) {
       old = state;
       last = null;
       [width, height] = await pixels(cols, rows);
-      plan = await layout(font, line, width, height);
+      plan = await layout(font, line, width, height, String(options.lyrics_font));
       const plain = colors.length === 1 && colors[0].join() === COLORS.white.join();
       strip = plain ? null : ribbon(colors, width);
       clear();

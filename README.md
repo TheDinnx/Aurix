@@ -8,8 +8,8 @@ Time-synced lyrics, a pixel clock, floating bubbles, an audio spectrum and fastf
 side by side in one kitty window, tuned from one animated settings screen.
 
 [![License](https://img.shields.io/github/license/TheDinnx/Aurix?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/github/v/tag/TheDinnx/Aurix?style=flat-square&label=version)](https://github.com/TheDinnx/Aurix/tags)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.json)
+[![Version](https://img.shields.io/github/v/tag/TheDinnx/Aurix?style=flat-square&label=version&sort=semver&filter=v*)](https://github.com/TheDinnx/Aurix/tags)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=3178c6)](tsconfig.json)
 [![Hyprland](https://img.shields.io/badge/Hyprland-ready-58e1ff?style=flat-square)](https://hyprland.org)
 [![Niri](https://img.shields.io/badge/Niri-ready-f5c2e7?style=flat-square)](https://github.com/YaLTeR/niri)
 [![Sway](https://img.shields.io/badge/Sway-ready-68c3a3?style=flat-square)](https://swaywm.org)
@@ -26,7 +26,7 @@ side by side in one kitty window, tuned from one animated settings screen.
 - **One command.** `aurix` opens the dashboard in a new window and closes the terminal you typed it in.
 - **Hyprland, Niri, Sway and Windows.** The compositor and the monitor are detected, floating placement is applied for you. On Windows it runs in kitty when a native build is installed and in WezTerm otherwise.
 - **Synced lyrics.** Fetched from [lrclib.net](https://lrclib.net), cached on disk, word by word, with a timing offset you can nudge live.
-- **A clock with character.** A chunky pixel font, a blinking colon, your own color, and a 12 or 24 hour format picked from your system locale.
+- **A clock with character.** A chunky pixel font, your own color, and a 12 or 24 hour format picked from your system locale.
 - **Automatic terminal setup.** Font size and window size follow your monitor unless you choose otherwise.
 - **Animated settings.** Grouped sections, aligned arrows and a live preview of what you are changing.
 - **A real terminal inside.** An optional shell pane sits in the dashboard, so you can keep working while it runs.
@@ -199,7 +199,7 @@ Man page: `man aurix`. Shell completions for bash, zsh and fish are installed wi
 | --------- | -------------------------------------- | ------------------------------------------------- |
 | `info`    | System information through fastfetch   | Icons, colors and the track that is playing       |
 | `lyrics`  | The line being sung, word by word      | Album colors, timing offset, any script           |
-| `clock`   | Large time with a date line            | Pixel or rounded font, 12 or 24 hour, blinking    |
+| `clock`   | Large time with a date line            | Pixel or rounded font, 12 or 24 hour              |
 | `bubbles` | Soft floating bubbles                  | Count, speed and color                            |
 | `cava`    | Live audio spectrum                    | Gradient from your color                          |
 
@@ -220,7 +220,6 @@ Run `aurix settings`. Use the arrow keys or `hjkl`, `r` resets everything, `q` l
 | Clock      | Clock font              | `pixel`, `rounded`              | `pixel` |
 | Clock      | Clock color             | eight colors                    | `teal`  |
 | Clock      | Clock seconds           | `on`, `off`                     | `off`   |
-| Clock      | Blinking colon          | `on`, `off`                     | `on`    |
 | Clock      | Clock date              | `on`, `off`                     | `on`    |
 | Lyrics     | Lyrics color            | `album` or one of eight colors  | `album` |
 | Lyrics     | Word by word            | `on`, `off`                     | `on`    |
@@ -342,3 +341,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org). Push
 <sub>
 #hyprland #niri #sway #wayland #kitty #terminal #dashboard #tui #typescript #nodejs #lyrics #mpris #playerctl #cava #fastfetch #archlinux #linux #unixporn #rice #dotfiles
 </sub>
+
+## Fonts
+
+Open `aurix settings`, press `a` and paste the path of a `.ttf` or `.otf` file, then pick it in Clock font or Lyrics font. Press `f` to return to the default fonts. Custom fonts need `imagemagick`.

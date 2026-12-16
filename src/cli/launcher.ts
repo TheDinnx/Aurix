@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
-import { CACHE, CLASS, HOME, Value, conf } from "../core/config";
+import { CACHE, CLASS, Value, conf } from "../core/config";
 import { WIN } from "../core/platform";
 import { Compositor, compositor, fontSize, monitor } from "../core/system";
 import { has, json, quote, sleep } from "../core/util";
@@ -84,6 +84,8 @@ export async function start(): Promise<void> {
   for (const tool of ["playerctl", "cava", "fastfetch"]) {
     if (!has(tool)) console.error(`warning: ${tool} is not installed, its pane will stay empty`);
   }
+  process.on("SIGHUP", () => undefined);
+  process.stdout.on("error", () => undefined);
   stop();
   await sleep(300);
   fs.mkdirSync(CACHE, { recursive: true });
@@ -97,7 +99,7 @@ export async function start(): Promise<void> {
   if (floating && kind === "hyprland") hyprland(w, h);
   if (floating && kind === "sway") sway(w, h);
   const file = path.join(CACHE, "session.conf");
-  fs.writeFileSync(file, sessionSteps(o, ME, quote(HOME), true).join("\n") + "\n");
+  fs.writeFileSync(file, sessionSteps(o, ME, true).join("\n") + "\n");
   const args = ["-f", "kitty", "--class", CLASS, "--session", file];
   for (const s of kittySettings(fontSize(o, screen), floating, w, h)) args.push("-o", s);
   const res = spawnSync("setsid", args, { stdio: "ignore" });

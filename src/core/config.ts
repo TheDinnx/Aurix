@@ -23,6 +23,19 @@ export const SETTINGS = WIN
   ? path.join(ROAMING, "aurix", "settings.json")
   : path.join(HOME, ".config", "aurix", "settings.json");
 export const CLASS = "aurix";
+export const FONT_DIR = path.join(path.dirname(SETTINGS), "fonts");
+
+export function userFonts(): Map<string, string> {
+  const out = new Map<string, string>();
+  try {
+    for (const file of fs.readdirSync(FONT_DIR).sort()) {
+      if (/\.(ttf|otf|ttc)$/i.test(file)) out.set(file.replace(/\.[^.]+$/, ""), path.join(FONT_DIR, file));
+    }
+  } catch {
+    return out;
+  }
+  return out;
+}
 
 export const COLORS: Record<string, Color> = {
   teal: [110, 231, 216],
@@ -43,7 +56,7 @@ export const OPTIONS: Option[] = [
   { key: "window_mode", name: "Window mode", group: "Window", choices: ["auto", "float", "tiled"] },
   { key: "window_size", name: "Window size", group: "Window", choices: [50, 60, 70, 80, 90, 100], unit: "%" },
   { key: "close_terminal", name: "Close launcher terminal", group: "Terminal", choices: ["on", "off"] },
-  { key: "shell_pane", name: "Shell pane", group: "Terminal", choices: ["on", "off"] },
+  { key: "shell_pane", name: "Top pane shell", group: "Terminal", choices: ["on", "off"] },
   { key: "pane_input", name: "Pane input", group: "Terminal", choices: ["interactive", "display"] },
   ...(WIN
     ? [
@@ -56,12 +69,27 @@ export const OPTIONS: Option[] = [
       ]
     : []),
   { key: "clock_format", name: "Clock format", group: "Clock", choices: ["auto", "24h", "12h"] },
-  { key: "clock_font", name: "Clock font", group: "Clock", choices: ["pixel", "rounded"] },
+  {
+    key: "clock_font",
+    name: "Clock font",
+    group: "Clock",
+    get choices(): Value[] {
+      return ["blocks", "dots", "segment", "classic", "rounded", ...userFonts().keys()];
+    },
+  },
   { key: "clock_color", name: "Clock color", group: "Clock", choices: COLOR_NAMES },
   { key: "clock_seconds", name: "Clock seconds", group: "Clock", choices: ["off", "on"] },
-  { key: "clock_blink", name: "Blinking colon", group: "Clock", choices: ["on", "off"] },
+  { key: "clock_ampm", name: "AM/PM", group: "Clock", choices: ["off", "on"] },
   { key: "clock_date", name: "Clock date", group: "Clock", choices: ["on", "off"] },
   { key: "lyrics_color", name: "Lyrics color", group: "Lyrics", choices: ["album", ...COLOR_NAMES] },
+  {
+    key: "lyrics_font",
+    name: "Lyrics font",
+    group: "Lyrics",
+    get choices(): Value[] {
+      return ["pixel", "dots", "sans", "serif", "mono", ...userFonts().keys()];
+    },
+  },
   { key: "lyrics_words", name: "Word by word", group: "Lyrics", choices: ["on", "off"] },
   {
     key: "lyrics_offset",
@@ -91,12 +119,13 @@ export const DEFAULTS: Record<string, Value> = {
   pane_input: "interactive",
   windows_terminal: "auto",
   clock_format: "auto",
-  clock_font: "pixel",
+  clock_font: "blocks",
   clock_color: "teal",
   clock_seconds: "off",
-  clock_blink: "on",
+  clock_ampm: "off",
   clock_date: "on",
   lyrics_color: "album",
+  lyrics_font: "pixel",
   lyrics_words: "on",
   lyrics_offset: 0,
   bubbles_color: "teal",

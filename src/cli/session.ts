@@ -1,6 +1,6 @@
 import { Value } from "../core/config";
 
-export function sessionSteps(o: Record<string, Value>, me: string, home: string, cava: boolean): string[] {
+export function sessionSteps(o: Record<string, Value>, me: string, cava: boolean): string[] {
   const steps = [
     "layout splits",
     `launch --var pane=info ${me} pane info`,
@@ -11,12 +11,7 @@ export function sessionSteps(o: Record<string, Value>, me: string, home: string,
     "focus_matching_window var:pane=lyrics",
   ];
   if (cava) steps.push(`launch --location=hsplit --bias=52 ${me} pane cava`);
-  if (o.shell_pane === "on") {
-    steps.push(
-      `launch --var pane=shell --location=hsplit --bias=45 --cwd=${home}`,
-      "focus_matching_window var:pane=shell",
-    );
-  }
+  if (o.shell_pane === "on") steps.push("focus_matching_window var:pane=info");
   return steps;
 }
 
@@ -29,7 +24,7 @@ export function kittySettings(size: number, floating: boolean, width: number, he
     "active_border_color=#2a3140",
     "inactive_border_color=#2a3140",
     "inactive_text_alpha=1",
-    "mouse_hide_wait=0.01 60 1000 no",
+    "mouse_hide_wait=3.0",
     "cursor_trail=0",
     "confirm_os_window_close=0",
     "remember_window_size=no",

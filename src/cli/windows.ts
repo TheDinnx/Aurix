@@ -91,7 +91,7 @@ export function weztermConfig(
     `  clock:split { direction = 'Right', size = 0.5, args = ${command("bubbles")} }`,
   ];
   if (shell) {
-    lines.push("  local shell = lyrics:split { direction = 'Bottom', size = 0.35 }", "  shell:activate()");
+    lines.push("  info:activate()");
   }
   if (maximize) {
     lines.push(
@@ -171,7 +171,7 @@ export async function startWindows(): Promise<void> {
   if (chosen.kind === "kitty") {
     const file = path.join(CACHE, SESSION_FILE);
     const me = `${slash(process.execPath)} ${slash(SELF)}`;
-    fs.writeFileSync(file, sessionSteps(o, me, slash(HOME), false).join("\n") + "\n");
+    fs.writeFileSync(file, sessionSteps(o, me, false).join("\n") + "\n");
     const args = ["--session", file];
     for (const s of kittySettings(size, true, width, height)) args.push("-o", s);
     started = await launch(chosen.exe, args);
