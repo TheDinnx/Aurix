@@ -4,6 +4,7 @@ import * as path from "node:path";
 import * as zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { COLORS, Color, conf } from "../core/config";
+import { controls } from "../core/controls";
 import { clear, pixels, show } from "../core/kitty";
 import { Glyph, glyphs } from "../core/pixelfont";
 import { WIN } from "../core/platform";
@@ -519,6 +520,7 @@ function center(s: string, width: number): string {
 
 export async function lyricsPane(): Promise<void> {
   put("\x1b[?25l");
+  controls();
   const font = glyphs();
   const store = new Map<string, Song>();
   const asked = new Set<string>();

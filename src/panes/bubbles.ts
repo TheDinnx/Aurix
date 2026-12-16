@@ -1,8 +1,19 @@
-import { COLORS, conf } from "../core/config";
+import { COLORS, conf, save } from "../core/config";
+import { controls } from "../core/controls";
 import { put, sleep } from "../core/util";
+
+function change(step: number): void {
+  const values = conf();
+  values.bubbles_count = Math.max(2, Math.min(14, Number(values.bubbles_count) + step));
+  save(values);
+}
 
 export async function bubblesPane(): Promise<void> {
   put("\x1b[?25l\x1b[2J");
+  controls({
+    "+": () => change(1),
+    "-": () => change(-1),
+  });
   const balls: number[][] = [];
   const sign = (): number => (Math.random() < 0.5 ? -1 : 1);
   const uni = (a: number, b: number): number => a + Math.random() * (b - a);

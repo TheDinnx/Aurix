@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { CACHE } from "../core/config";
+import { controls } from "../core/controls";
 import { WIN } from "../core/platform";
 import { put, sleep } from "../core/util";
 
@@ -63,8 +64,13 @@ export async function infoPane(): Promise<void> {
   fs.mkdirSync(CACHE, { recursive: true });
   const file = path.join(CACHE, "fastfetch.jsonc");
   fs.writeFileSync(file, JSON.stringify(fastfetchConfig(), null, 2));
-  spawnSync("fastfetch", ["-c", file, "--logo-type", "none"], { stdio: "inherit" });
-  put("\x1b[?25l");
+  const render = (): void => {
+    put("\x1b[2J\x1b[H");
+    spawnSync("fastfetch", ["-c", file, "--logo-type", "none"], { stdio: "inherit" });
+    put("\x1b[?25l");
+  };
+  render();
+  controls({ r: render });
   setInterval(() => undefined, 3600000);
   await new Promise<void>(() => undefined);
 }

@@ -1,4 +1,5 @@
-import { COLORS, Color, conf } from "../core/config";
+import { COLORS, Color, conf, save } from "../core/config";
+import { controls } from "../core/controls";
 import { clear, pixels, show } from "../core/kitty";
 import { Glyph, glyphs } from "../core/pixelfont";
 import { hourCycle } from "../core/system";
@@ -263,8 +264,15 @@ function paintRounded(canvas: Buffer, width: number, height: number, face: Face)
     write(canvas, width, height, face.date, small, top + Math.trunc(tall * 1.35), face.color, 170);
 }
 
+function cycleFont(): void {
+  const values = conf();
+  values.clock_font = values.clock_font === "pixel" ? "rounded" : "pixel";
+  save(values);
+}
+
 export async function clockPane(): Promise<void> {
   put("\x1b[?25l");
+  controls({ f: cycleFont });
   const font = glyphs();
   const auto = hourCycle();
   let old = "";
