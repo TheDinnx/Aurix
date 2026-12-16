@@ -1,6 +1,6 @@
 <div align="center">
 
-# aurix
+# Aurix
 
 **Your desktop, alive.**
 
