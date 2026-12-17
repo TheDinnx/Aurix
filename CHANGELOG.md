@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-17
+
+### Added
+- On Windows the panes write their output to the private graphics pipe of win-kitty, so the clock, bubbles and lyrics images reach kitty instead of being dropped by the console host.
+- The pipe handshake tries both header byte orders, checks that kitty answers a status report and falls back to plain output otherwise.
+- `AURIX_NO_BYPASS=1` turns the pipe off and `AURIX_BYPASS_LOG=1` logs the handshake to `bypass.log`.
+- The font falls back to Consolas when no Nerd Font is installed.
+
+### Fixed
+- On Windows 10 the opaque settings are passed on the command line, so no setting can switch the window back to the acrylic path that drew broken triangles.
+
 ## [1.6.1] - 2026-12-17
 
 ### Fixed
