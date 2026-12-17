@@ -114,6 +114,11 @@ if (-not (NodeOk)) {
 
 Ensure 'fastfetch' 'Fastfetch-cli.Fastfetch'
 
+$build = [Environment]::OSVersion.Version.Build
+if ($build -lt 22000) {
+  Warn "Windows 10 detected (build $build), win-kitty is built for Windows 11 so the acrylic and the title bar can look different"
+}
+
 try {
   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 }
@@ -153,44 +158,6 @@ if ($kitty) {
 }
 else {
   Warn 'kitty was not found, put kitty-setup.exe in Downloads or next to this script and run the installer again'
-}
-
-function InstallConpty($kittyPath) {
-  $dir = Split-Path $kittyPath
-  if ((Test-Path (Join-Path $dir 'conpty.dll')) -and (Test-Path (Join-Path $dir 'OpenConsole.exe'))) {
-    return
-  }
-  $tmp = Join-Path ([IO.Path]::GetTempPath()) ('conpty-' + [guid]::NewGuid().ToString('N'))
-  New-Item -ItemType Directory -Path $tmp | Out-Null
-  try {
-    $zip = Join-Path $tmp 'conpty.zip'
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://www.nuget.org/api/v2/package/Microsoft.Windows.Console.ConPTY/1.22.250204002' -OutFile $zip
-    Expand-Archive -Path $zip -DestinationPath (Join-Path $tmp 'pkg') -Force
-    $arch = 'x64'
-    if (-not [Environment]::Is64BitOperatingSystem) {
-      $arch = 'x86'
-    }
-    $dll = Get-ChildItem -Path $tmp -Recurse -Filter 'conpty.dll' | Where-Object { $_.FullName -match $arch } | Select-Object -First 1
-    $console = Get-ChildItem -Path $tmp -Recurse -Filter 'OpenConsole.exe' | Where-Object { $_.FullName -match $arch } | Select-Object -First 1
-    if ($dll -and $console) {
-      Copy-Item -Path $dll.FullName -Destination $dir -Force
-      Copy-Item -Path $console.FullName -Destination $dir -Force
-      Say 'installed a recent ConPTY next to kitty so images display'
-    }
-    else {
-      Warn 'the ConPTY package did not contain the expected files'
-    }
-  }
-  catch {
-    Warn 'could not install ConPTY next to kitty, close kitty and run the installer again, or run it as administrator'
-  }
-  finally {
-    Remove-Item -Path $tmp -Recurse -Force -ErrorAction SilentlyContinue
-  }
-}
-
-if ($kitty) {
-  InstallConpty $kitty
 }
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ('aurix-' + [guid]::NewGuid().ToString('N'))

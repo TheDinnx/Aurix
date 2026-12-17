@@ -169,14 +169,14 @@ Your own `kitty.conf` applies as it does on Linux, including font, colors and `b
 
 | Part         | How it works on Windows                                                                              |
 | ------------ | ---------------------------------------------------------------------------------------------------- |
-| Window       | kitty, fullscreen unless Window mode is `float`, transparent and borderless like on Linux |
+| Window       | kitty with the title bar (minimize, maximize, close), sized from your primary monitor |
 | Now playing  | Read from the Windows media session through PowerShell, any player with media controls works         |
 | Panes        | `info`, `lyrics`, `clock`, `bubbles` and the shell pane. `cava` has no Windows build and is left out |
 | Lyrics color | `album` uses teal, album art colors are not read on Windows                                          |
 | Settings     | `%APPDATA%\aurix\settings.json`, caches in `%LOCALAPPDATA%\aurix\cache`                              |
 | Launcher     | The terminal you typed `aurix` in closes once kitty is open, use `aurix --keep` to leave it open |
 
-`aurix doctor` shows which kitty was found and whether `conpty.dll` sits next to it. Images need a recent ConPTY, the installer copies `conpty.dll` and `OpenConsole.exe` from the Microsoft.Windows.Console.ConPTY package next to `kitty.exe`. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
+`aurix doctor` shows which kitty was found and the Windows build. win-kitty targets Windows 11 and has no official Windows 10 support. On Windows 10 aurix still runs it with the blur turned off, but the acrylic and the title bar can look different. The clock, bubbles and lyrics are images, and the Windows console host can drop the kitty graphics sequences before they reach the terminal, in that case a pane shows text instead of a picture. `aurix --fullscreen` opens fullscreen, `Alt+F4` closes the window and `aurix stop` stops it. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
 
 ## Commands
 

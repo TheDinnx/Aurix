@@ -1,11 +1,9 @@
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { conf } from "../core/config";
 import { autoFont, compositor, hourCycle, monitor } from "../core/system";
 import { WIN } from "../core/platform";
 import { has } from "../core/util";
 import { wantsFloat } from "./launcher";
-import { backend, kittyBinary } from "./windows";
+import { backend, kittyBinary, windowsBuild } from "./windows";
 
 export function doctor(): void {
   const o = conf();
@@ -24,10 +22,11 @@ export function doctor(): void {
   const required = WIN ? ["kitty", "fastfetch", "powershell"] : ["kitty", "playerctl", "cava", "fastfetch"];
   const optional = WIN ? ["ffmpeg", "magick"] : ["ffmpeg", "magick", "pango-view"];
   if (WIN) {
-    const exe = backend(o)?.exe ?? null;
-    console.log(`terminal    ${exe ?? "kitty missing"}`);
-    const conpty = exe !== null && fs.existsSync(path.join(path.dirname(exe), "conpty.dll"));
-    console.log(`conpty      ${conpty ? "ok" : "missing, images may show as text, run install.ps1 again"}`);
+    const build = windowsBuild();
+    console.log(
+      `windows     build ${build}${build < 22000 ? ", Windows 10, win-kitty has no official support there" : ""}`,
+    );
+    console.log(`terminal    ${backend(o)?.exe ?? "kitty missing"}`);
   }
   console.log(`required    ${required.map(mark).join(", ")}`);
   console.log(`optional    ${optional.map(mark).join(", ")}`);

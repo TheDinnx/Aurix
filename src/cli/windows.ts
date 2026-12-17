@@ -1,3 +1,4 @@
+import { release as osRelease } from "node:os";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
@@ -74,6 +75,11 @@ function launch(exe: string, args: string[]): Promise<boolean> {
   return sleep(400).then(() => Boolean(child.pid));
 }
 
+export function windowsBuild(): number {
+  const match = osRelease().match(/^10\.0\.(\d+)/);
+  return match ? Number(match[1]) : 0;
+}
+
 function nerdFont(): string | null {
   const dirs = [path.join(process.env.WINDIR ?? "C:\\Windows", "Fonts")];
   if (process.env.LOCALAPPDATA) {
@@ -103,7 +109,7 @@ function kittyDefaults(): string[] {
     "dynamic_background_opacity yes",
     "background #0b0e10",
     "foreground #d3dde0",
-    "hide_window_decorations yes",
+    "hide_window_decorations no",
     "window_padding_width 10",
     "window_margin_width 0",
     "window_border_width 1pt",
@@ -111,6 +117,10 @@ function kittyDefaults(): string[] {
     "active_border_color #5a6a68",
     "inactive_border_color #2f3938",
     "tab_bar_style hidden",
+    "bold_font auto",
+    "italic_font auto",
+    "bold_italic_font auto",
+    "disable_ligatures cursor",
     "cursor_shape beam",
     "cursor_beam_thickness 1.5",
     "cursor_blink_interval 0",
@@ -124,6 +134,7 @@ function kittyDefaults(): string[] {
   ];
   const family = nerdFont();
   if (family) lines.push(`font_family ${family}`);
+  if (windowsBuild() < 22000) lines.push("background_blur 0");
   return lines;
 }
 
@@ -141,10 +152,8 @@ function kittyConfigArgs(): string[] {
   return args;
 }
 
-function launchArgs(o: Record<string, Value>): string[] {
-  const args: string[] = [];
-  if (String(o.window_mode ?? "auto") !== "float") args.push("--start-as=maximized");
-  return args;
+function launchArgs(_o: Record<string, Value>): string[] {
+  return process.argv.includes("--fullscreen") ? ["--start-as=fullscreen"] : [];
 }
 
 function wantsClose(o: Record<string, Value>): boolean {
@@ -188,6 +197,7 @@ export async function startWindows(): Promise<void> {
   fs.writeFileSync(file, sessionSteps(o, me, false).join("\n") + "\n");
   const args = [...kittyConfigArgs(), ...launchArgs(o), "--session", file];
   for (const s of kittySettings(size, true, width, height)) args.push("-o", s);
+  args.push("-o", "hide_window_decorations=no");
   args.push("-o", "focus_follows_mouse=no", "-o", "cursor_blink_interval=0");
   const started = await launch(chosen.exe, args);
   if (!started) {
