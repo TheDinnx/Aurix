@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-17
+
+### Added
+- Windows 10 is detected from the build number, the installer warns about it, the blur is turned off and `aurix doctor` reports the build.
+- Windows keeps the kitty title bar with minimize, maximize and close buttons.
+- Font defaults for bold, italic and ligatures that work with JetBrainsMono Nerd Font.
+- `aurix --fullscreen` opens the Windows window fullscreen.
+
+### Fixed
+- Windows opens a normal window instead of a fullscreen one that blocked the desktop.
+
+### Removed
+- The installer no longer copies `conpty.dll` and `OpenConsole.exe` next to kitty, win-kitty does not load them.
+- `aurix doctor` no longer prints a conpty line.
+
+### Documentation
+- The README states that win-kitty targets Windows 11, has no official Windows 10 support, and that images can show as text when the console host drops the kitty graphics sequences.
+
 ## [1.5.1] - 2026-12-16
 
 ### Fixed
