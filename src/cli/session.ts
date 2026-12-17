@@ -28,6 +28,9 @@ export function kittySettings(size: number, floating: boolean, width: number, he
     "cursor_trail=0",
     "confirm_os_window_close=0",
     "remember_window_size=no",
+    "background=#0a0a0a",
+    "background_opacity=0.6",
+    "background_blur=64",
   ];
   if (floating) settings.push(`initial_window_width=${width}`, `initial_window_height=${height}`);
   return settings;
