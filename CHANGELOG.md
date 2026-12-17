@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-17
+
+### Fixed
+- On Windows 10 the background is opaque by default, which removes the acrylic noise pattern drawn over the text.
+- `AURIX_TRANSPARENT=1` keeps the transparent background on Windows 10.
+
 ## [1.6.0] - 2026-12-17
 
 ### Added
