@@ -1,14 +1,7 @@
-import { WIN } from "./platform";
 import { conf, save } from "./config";
-import { smtcControl } from "./smtc";
 import { run } from "./util";
 
 export type Handlers = Record<string, () => void>;
-
-function media(action: "play-pause" | "next" | "previous", args: string[]): void {
-  if (WIN) smtcControl(action);
-  else void run("playerctl", args);
-}
 
 function shiftOffset(step: number): void {
   const values = conf();
@@ -23,25 +16,25 @@ function act(key: string, handlers: Handlers): void {
   }
   switch (key) {
     case " ":
-      media("play-pause", ["play-pause"]);
+      void run("playerctl", ["play-pause"]);
       break;
     case "n":
-      media("next", ["next"]);
+      void run("playerctl", ["next"]);
       break;
     case "p":
-      media("previous", ["previous"]);
+      void run("playerctl", ["previous"]);
       break;
     case "\x1b[C":
-      if (!WIN) void run("playerctl", ["position", "5+"]);
+      void run("playerctl", ["position", "5+"]);
       break;
     case "\x1b[D":
-      if (!WIN) void run("playerctl", ["position", "5-"]);
+      void run("playerctl", ["position", "5-"]);
       break;
     case "\x1b[A":
-      if (!WIN) void run("playerctl", ["volume", "0.05+"]);
+      void run("playerctl", ["volume", "0.05+"]);
       break;
     case "\x1b[B":
-      if (!WIN) void run("playerctl", ["volume", "0.05-"]);
+      void run("playerctl", ["volume", "0.05-"]);
       break;
     case "[":
       shiftOffset(-0.25);

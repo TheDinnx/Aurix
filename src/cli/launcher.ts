@@ -2,25 +2,18 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { CACHE, CLASS, Value, conf } from "../core/config";
-import { WIN } from "../core/platform";
 import { Compositor, compositor, fontSize, monitor } from "../core/system";
 import { has, json, quote, sleep } from "../core/util";
 import { kittySettings, sessionSteps } from "./session";
-import { startWindows, windowsRunning, windowsStop } from "./windows";
 
 const SELF = fs.realpathSync(process.argv[1]);
 const ME = `${quote(process.execPath)} ${quote(SELF)}`;
 
 export function running(): boolean {
-  if (WIN) return windowsRunning();
   return spawnSync("pgrep", ["-f", `kitty --class ${CLASS}`], { stdio: "ignore" }).status === 0;
 }
 
 export function stop(): void {
-  if (WIN) {
-    windowsStop();
-    return;
-  }
   spawnSync("pkill", ["-f", `kitty --class ${CLASS}`], { stdio: "ignore" });
 }
 
@@ -76,7 +69,6 @@ async function niri(w: number, h: number, floating: boolean): Promise<void> {
 }
 
 export async function start(): Promise<void> {
-  if (WIN) return startWindows();
   if (!has("kitty")) {
     console.error("missing tool: kitty (Arch: sudo pacman -S kitty)");
     process.exit(1);

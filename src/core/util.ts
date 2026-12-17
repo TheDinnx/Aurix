@@ -1,7 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { WIN } from "./platform";
 
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 export const now = (): number => performance.now() / 1000;
@@ -12,16 +11,13 @@ export const quote = (s: string): string =>
 
 export function which(cmd: string): string | null {
   const dirs = (process.env.PATH ?? "").split(path.delimiter).filter(Boolean);
-  const exts = WIN ? ["", ...(process.env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";").filter(Boolean)] : [""];
   for (const dir of dirs) {
-    for (const ext of exts) {
-      const file = path.join(dir, cmd + ext);
-      try {
-        fs.accessSync(file, WIN ? fs.constants.F_OK : fs.constants.X_OK);
-        if (fs.statSync(file).isFile()) return file;
-      } catch {
-        continue;
-      }
+    const file = path.join(dir, cmd);
+    try {
+      fs.accessSync(file, fs.constants.X_OK);
+      if (fs.statSync(file).isFile()) return file;
+    } catch {
+      continue;
     }
   }
   return null;

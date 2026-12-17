@@ -2,15 +2,10 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn } from "node:child_process";
 import { CACHE, COLORS, conf } from "../core/config";
-import { WIN } from "../core/platform";
 import { put } from "../core/util";
 
 export async function cavaPane(): Promise<void> {
   put("\x1b[?25l");
-  if (WIN) {
-    put("cava is not available on Windows\n");
-    await new Promise<void>(() => undefined);
-  }
   fs.mkdirSync(CACHE, { recursive: true });
   const file = path.join(CACHE, "cava.conf");
   const hex = (c: number[]): string => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");

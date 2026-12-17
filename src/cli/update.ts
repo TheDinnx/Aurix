@@ -1,10 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { owner, pkg, repo, version } from "../core/meta";
-import { WIN } from "../core/platform";
 import { has } from "../core/util";
 
 const INSTALLER = `https://raw.githubusercontent.com/${owner}/${repo}/main/install.sh`;
-const INSTALLER_WINDOWS = `https://raw.githubusercontent.com/${owner}/${repo}/main/install.ps1`;
 
 function newer(a: string, b: string): boolean {
   const x = a.split(".").map(Number);
@@ -45,15 +43,9 @@ export async function update(check: boolean): Promise<void> {
     console.log(fresh ? `update available: ${version} -> ${found}` : `aurix ${version} is up to date`);
     return;
   }
-  const inRepo = !WIN && spawnSync("pacman", ["-Si", pkg], { stdio: "ignore" }).status === 0;
+  const inRepo = spawnSync("pacman", ["-Si", pkg], { stdio: "ignore" }).status === 0;
   let status: number | null;
-  if (WIN) {
-    status = spawnSync(
-      "powershell",
-      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", `irm ${INSTALLER_WINDOWS} | iex`],
-      { stdio: "inherit" },
-    ).status;
-  } else if (inRepo) {
+  if (inRepo) {
     const helper = ["paru", "yay"].find(has);
     status = helper
       ? spawnSync(helper, ["-Syu", pkg], { stdio: "inherit" }).status

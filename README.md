@@ -13,7 +13,6 @@ side by side in one kitty window, tuned from one animated settings screen.
 [![Hyprland](https://img.shields.io/badge/Hyprland-ready-58e1ff?style=flat-square)](https://hyprland.org)
 [![Niri](https://img.shields.io/badge/Niri-ready-f5c2e7?style=flat-square)](https://github.com/YaLTeR/niri)
 [![Sway](https://img.shields.io/badge/Sway-ready-68c3a3?style=flat-square)](https://swaywm.org)
-[![Windows](https://img.shields.io/badge/Windows-kitty-0078d4?style=flat-square&logo=windows&logoColor=white)](#windows)
 
 [Install](#install) · [Quick start](#quick-start) · [Compositors](#compositors) · [Settings](#settings) · [Clock](#clock) · [Update](#updating)
 
@@ -24,7 +23,7 @@ side by side in one kitty window, tuned from one animated settings screen.
 ## Features
 
 - **One command.** `aurix` opens the dashboard in a new window and closes the terminal you typed it in.
-- **Hyprland, Niri, Sway and Windows.** The compositor and the monitor are detected, floating placement is applied for you. On Windows it runs in a native kitty build.
+- **Hyprland, Niri, and Sway.** The compositor and the monitor are detected, floating placement is applied for you.
 - **Synced lyrics.** Fetched from [lrclib.net](https://lrclib.net), cached on disk, word by word, with a timing offset you can nudge live.
 - **A clock with character.** A chunky pixel font, your own color, and a 12 or 24 hour format picked from your system locale.
 - **Automatic terminal setup.** Font size and window size follow your monitor unless you choose otherwise.
@@ -52,24 +51,6 @@ git clone https://github.com/TheDinnx/Aurix.git
 cd Aurix
 ./install.sh
 ```
-
-### Windows
-
-Open PowerShell and run:
-
-```powershell
-irm https://raw.githubusercontent.com/TheDinnx/Aurix/main/install.ps1 | iex
-```
-
-Or from `cmd.exe`:
-
-```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/TheDinnx/Aurix/main/install.ps1 | iex"
-```
-
-If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, the installer also does it for you. It also downloads kitty and the JetBrainsMono Nerd Font.
-
-The installer uses winget to add Node.js 20+ and fastfetch, installs kitty from kitty-setup.exe, builds aurix, installs it to `%LOCALAPPDATA%\aurix\bin` and adds that folder to your user PATH. Open a new terminal afterwards and run `aurix settings`.
 
 ### Pacman repository (Arch Linux)
 
@@ -128,7 +109,6 @@ aurix detects the compositor from the session environment and asks it for the mo
 | Sway       | `SWAYSOCK`                        | Floating, centered, sized from the monitor          |
 | Niri       | `NIRI_SOCKET`                     | Tiled by default, floating when Window mode is set |
 | Other      | `XDG_CURRENT_DESKTOP`             | Tiled, the window manager decides                   |
-| Windows    | `win32`                           | One kitty window sized from the monitor  |
 
 The `Window mode` setting overrides this: `float`, `tiled` or `auto`.
 
@@ -160,25 +140,6 @@ The window rule is optional. With Window mode set to `float`, aurix floats and c
 ```
 bindsym $mod+m exec aurix
 ```
-
-## Windows
-
-kitty has no official Windows build, so aurix uses the community port [win-kitty](https://github.com/ecstra/win-kitty). The installer runs `kitty-setup.exe` silently after downloading it from the win-kitty releases when kitty is missing, then stores the path of `kitty.exe` in `AURIX_KITTY`. aurix also looks for `kitty.exe` on your PATH, in `Program Files`, in `%LOCALAPPDATA%\Programs` and in scoop.
-
-Your own `kitty.conf` applies as it does on Linux, including font, colors and `background_opacity`.
-
-| Part         | How it works on Windows                                                                              |
-| ------------ | ---------------------------------------------------------------------------------------------------- |
-| Window       | kitty with the title bar (minimize, maximize, close), sized from your primary monitor |
-| Now playing  | Read from the Windows media session through PowerShell, any player with media controls works         |
-| Panes        | `info`, `lyrics`, `clock`, `bubbles` and the shell pane. `cava` has no Windows build and is left out |
-| Lyrics color | `album` uses teal, album art colors are not read on Windows                                          |
-| Settings     | `%APPDATA%\aurix\settings.json`, caches in `%LOCALAPPDATA%\aurix\cache`                              |
-| Launcher     | The terminal you typed `aurix` in closes once kitty is open, use `aurix --keep` to leave it open |
-
-`aurix doctor` shows which kitty was found and the Windows build. win-kitty targets Windows 11 and has no official Windows 10 support. On Windows 10 aurix still runs it with the blur turned off, but the acrylic and the title bar can look different. The clock, bubbles and lyrics are images, and the Windows console host drops the kitty graphics sequences, so aurix writes the output of each pane to the private pipe `\\.\pipe\kitty-gfx-<pid>` that win-kitty provides, and falls back to plain output when kitty does not answer on it. Set `AURIX_NO_BYPASS=1` to turn that off and `AURIX_BYPASS_LOG=1` to log the handshake to `%LOCALAPPDATA%\aurix\cache\bypass.log`. `aurix --fullscreen` opens fullscreen, `Alt+F4` closes the window and `aurix stop` stops it. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
-
-> **Windows 10:** aurix can have problems on Windows 10, unlike Windows 11. win-kitty is built and tested for Windows 11 only and has no official Windows 10 support, so the acrylic background and the title bar can look different or fail, and some panes may misbehave. On Windows 10 the background is opaque by default, the font falls back to Consolas when no Nerd Font is installed, because the acrylic effect shows a noise pattern over the text there, set `AURIX_TRANSPARENT=1` to try transparency anyway. Windows 11 is recommended.
 
 ## Commands
 
@@ -221,7 +182,6 @@ Run `aurix settings`. Use the arrow keys or `hjkl`, `r` resets everything, `q` l
 | Terminal   | Close launcher terminal | `on`, `off`                     | `on`    |
 | Terminal   | Shell pane              | `on`, `off`                     | `on`    |
 | Terminal   | Pane input              | `interactive`, `display`        | `interactive` |
-| Terminal   | Windows terminal        | `auto`, `kitty` (Windows only) | `auto` |
 | Clock      | Clock format            | `auto`, `24h`, `12h`            | `auto`  |
 | Clock      | Clock font              | `pixel`, `rounded`              | `pixel` |
 | Clock      | Clock color             | eight colors                    | `teal`  |
@@ -240,7 +200,7 @@ Changing font size, window mode, window size or the shell pane while the dashboa
 
 <br>
 
-Settings live in `~/.config/aurix/settings.json` (`%APPDATA%\aurix\settings.json` on Windows) as flat keys. Values that are missing or invalid fall back to the defaults.
+Settings live in `~/.config/aurix/settings.json` as flat keys. Values that are missing or invalid fall back to the defaults.
 
 ```json
 {
@@ -259,7 +219,7 @@ Caches (lyrics, generated fastfetch and cava configs) are in `~/.cache/aurix/`.
 
 ## Shell pane and keyboard
 
-The dashboard can hold a normal shell next to the panes, so opening aurix never takes your terminal away. It starts in your home folder and has the focus when the dashboard opens. On Linux it is a kitty window and uses your kitty shell setting, on Windows it is a kitty window with your default shell. Turn it off with `Shell pane` in the settings.
+The dashboard can hold a normal shell next to the panes, so opening aurix never takes your terminal away. It starts in your home folder and has the focus when the dashboard opens. It is a kitty window and uses your kitty shell setting. Turn it off with `Shell pane` in the settings.
 
 `Pane input` decides what the keyboard does in the other panes. Click a pane to focus it, then:
 
@@ -267,8 +227,8 @@ The dashboard can hold a normal shell next to the panes, so opening aurix never 
 | -------------- | --------------------------------------------------------- |
 | `space`        | Play or pause                                             |
 | `n` and `p`    | Next and previous track                                   |
-| `left`, `right`| Seek 5 seconds (Linux)                                    |
-| `up`, `down`   | Volume (Linux)                                            |
+| `left`, `right`| Seek 5 seconds        |
+| `up`, `down`   | Volume        |
 | `[` and `]`    | Shift the lyrics timing by 0.25 seconds                   |
 | `f`            | Switch the clock font (clock pane)                        |
 | `+` and `-`    | More or fewer bubbles (bubbles pane)                      |
@@ -318,15 +278,14 @@ aurix update            # install it, then run: aurix restart
 aurix/
 ├── src/
 │   ├── main.ts        command router
-│   ├── core/          meta, config, system detection, keyboard controls, kitty graphics, Windows media session, pixel font, helpers
-│   ├── cli/           launcher, Windows launcher, settings screen, updater, doctor, help
+│   ├── core/          meta, config, system detection, keyboard controls, kitty graphics, pixel font, helpers
+│   ├── cli/           launcher, settings screen, updater, doctor, help
 │   └── panes/         clock, lyrics, bubbles, cava, info
 ├── packaging/         PKGBUILD for makepkg and the pacman repository
 ├── .github/           workflow that builds the pacman repository on every tag
 ├── docs/              manual page (aurix.1)
 ├── completions/       bash, zsh and fish
-├── install.sh         installer for Arch and other distributions
-└── install.ps1        installer for Windows
+└── install.sh         installer for Arch and other distributions
 ```
 
 ## Development

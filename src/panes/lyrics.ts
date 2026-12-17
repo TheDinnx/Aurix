@@ -8,8 +8,6 @@ import { dotted, matrix } from "../core/digits";
 import { fontText, readPng } from "../core/fonts";
 import { clear, pixels, show } from "../core/kitty";
 import { Glyph, glyphs } from "../core/pixelfont";
-import { WIN } from "../core/platform";
-import { Track, smtc } from "../core/smtc";
 import { now, put, run, sleep } from "../core/util";
 
 type Song = [number, string][];
@@ -348,8 +346,15 @@ function timing(count: number, words: string[], when: number, until: number): nu
   });
 }
 
+interface Track {
+  artist: string;
+  title: string;
+  pos: number;
+  length: number;
+  playing: boolean;
+}
+
 async function ctl(): Promise<Track> {
-  if (WIN) return smtc();
   const fmt = ["artist", "title", "position", "mpris:length", "status"].map((k) => `{{${k}}}`).join("\t");
   const out = (await run("playerctl", ["metadata", "--format", fmt]))
     .toString()
@@ -539,7 +544,7 @@ export async function lyricsPane(): Promise<void> {
     }
     if (clock - checked > 1) {
       checked = clock;
-      url = WIN ? "" : (await run("playerctl", ["metadata", "mpris:artUrl"])).toString().trim();
+      url = (await run("playerctl", ["metadata", "mpris:artUrl"])).toString().trim();
       if (url && !seen.has(url)) {
         seen.add(url);
         void artColors(url, arts);
@@ -547,8 +552,7 @@ export async function lyricsPane(): Promise<void> {
     }
     clock = now();
     const chosen = String(options.lyrics_color);
-    const colors: Color[] =
-      chosen === "album" ? (arts.get(url) ?? [WIN ? COLORS.teal : COLORS.white]) : [COLORS[chosen]];
+    const colors: Color[] = chosen === "album" ? (arts.get(url) ?? [COLORS.white]) : [COLORS[chosen]];
     const cols = process.stdout.columns || 80;
     const rows = process.stdout.rows || 24;
     const at = track.pos + (track.playing ? clock - polled + 0.15 : 0) + Number(options.lyrics_offset);

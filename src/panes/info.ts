@@ -3,7 +3,6 @@ import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { CACHE, HOME, conf } from "../core/config";
 import { controls } from "../core/controls";
-import { WIN } from "../core/platform";
 import { has, put, sleep } from "../core/util";
 
 function rcShowsInfo(): boolean {
@@ -22,7 +21,7 @@ function rcShowsInfo(): boolean {
 function shellLoop(): void {
   process.on("SIGINT", () => undefined);
   const kitten = Boolean(process.env.KITTY_WINDOW_ID) && has("kitten");
-  const command = kitten ? "kitten" : (process.env.SHELL ?? (WIN ? "powershell.exe" : "/bin/sh"));
+  const command = kitten ? "kitten" : (process.env.SHELL ?? "/bin/sh");
   const args = kitten ? ["run-shell"] : [];
   for (;;) {
     const began = Date.now();
@@ -64,7 +63,7 @@ function fastfetchConfig(): object {
       {
         type: "custom",
         key: "{#keys}\uf489  {#separator}shell",
-        format: path.basename(process.env.SHELL ?? (WIN ? "powershell" : "sh")),
+        format: path.basename(process.env.SHELL ?? "sh"),
       },
       mod("terminal", "term", "{pretty-name}"),
       mod("packages", "pkgs", "{all}"),
@@ -75,7 +74,7 @@ function fastfetchConfig(): object {
       mod("gpu", "gpu", "{name}"),
       mod("memory", "memory", "{used} / {total}"),
       mod("swap", "swap", "{used} / {total}"),
-      mod("disk", "disk", "{size-used} / {size-total}", { folders: WIN ? "C:\\" : "/home" }),
+      mod("disk", "disk", "{size-used} / {size-total}", { folders: "/home" }),
       mod("display", "display", "{width}x{height} @ {refresh-rate} Hz"),
       mod("battery", "battery", "{capacity} {status}"),
       mod("localip", "ip", "{ipv4}"),

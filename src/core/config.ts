@@ -1,7 +1,6 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { WIN } from "./platform";
 import { range } from "./util";
 
 export type Color = [number, number, number];
@@ -16,12 +15,8 @@ export interface Option {
 }
 
 export const HOME = os.homedir();
-const LOCAL = process.env.LOCALAPPDATA ?? path.join(HOME, "AppData", "Local");
-const ROAMING = process.env.APPDATA ?? path.join(HOME, "AppData", "Roaming");
-export const CACHE = WIN ? path.join(LOCAL, "aurix", "cache") : path.join(HOME, ".cache", "aurix");
-export const SETTINGS = WIN
-  ? path.join(ROAMING, "aurix", "settings.json")
-  : path.join(HOME, ".config", "aurix", "settings.json");
+export const CACHE = path.join(HOME, ".cache", "aurix");
+export const SETTINGS = path.join(HOME, ".config", "aurix", "settings.json");
 export const CLASS = "aurix";
 export const FONT_DIR = path.join(path.dirname(SETTINGS), "fonts");
 
@@ -58,16 +53,6 @@ export const OPTIONS: Option[] = [
   { key: "close_terminal", name: "Close launcher terminal", group: "Terminal", choices: ["on", "off"] },
   { key: "shell_pane", name: "Top pane shell", group: "Terminal", choices: ["on", "off"] },
   { key: "pane_input", name: "Pane input", group: "Terminal", choices: ["interactive", "display"] },
-  ...(WIN
-    ? [
-        {
-          key: "windows_terminal",
-          name: "Windows terminal",
-          group: "Terminal",
-          choices: ["auto", "kitty"],
-        },
-      ]
-    : []),
   { key: "clock_format", name: "Clock format", group: "Clock", choices: ["auto", "24h", "12h"] },
   {
     key: "clock_font",
@@ -117,7 +102,6 @@ export const DEFAULTS: Record<string, Value> = {
   close_terminal: "on",
   shell_pane: "on",
   pane_input: "interactive",
-  windows_terminal: "auto",
   clock_format: "auto",
   clock_font: "nothing",
   clock_color: "teal",
@@ -134,7 +118,7 @@ export const DEFAULTS: Record<string, Value> = {
   cava_color: "teal",
 };
 
-export const TERMINAL_KEYS = ["font_size", "window_mode", "window_size", "shell_pane", "windows_terminal"];
+export const TERMINAL_KEYS = ["font_size", "window_mode", "window_size", "shell_pane"];
 
 export function conf(): Record<string, Value> {
   let saved: Record<string, Value> = {};

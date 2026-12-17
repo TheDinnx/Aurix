@@ -1,9 +1,8 @@
 import * as fs from "node:fs";
 import { CLASS, Value } from "./config";
-import { WIN } from "./platform";
 import { capture, json } from "./util";
 
-export type Compositor = "hyprland" | "niri" | "sway" | "gnome" | "kde" | "windows" | "other";
+export type Compositor = "hyprland" | "niri" | "sway" | "gnome" | "kde" | "other";
 
 export interface Monitor {
   width: number;
@@ -37,7 +36,6 @@ const TERMINALS = new Set([
 const MULTIPLEXERS = new Set(["tmux: server", "tmux", "screen", "SCREEN", "zellij", "dtach", "abduco"]);
 
 export function compositor(): Compositor {
-  if (WIN) return "windows";
   const env = process.env;
   if (env.HYPRLAND_INSTANCE_SIGNATURE) return "hyprland";
   if (env.NIRI_SOCKET) return "niri";
@@ -54,15 +52,6 @@ export function compositor(): Compositor {
 export function monitor(): Monitor {
   const fallback: Monitor = { width: 1920, height: 1080, scale: 1 };
   const kind = compositor();
-  if (kind === "windows") {
-    const script =
-      'Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; Write-Output "$($b.Width) $($b.Height)"';
-    const [w, h] = capture("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], 15000)
-      .trim()
-      .split(/\s+/)
-      .map(Number);
-    return w > 0 && h > 0 ? { width: w, height: h, scale: 1 } : fallback;
-  }
   if (kind === "hyprland") {
     const list = json("hyprctl", ["monitors", "-j"]);
     if (!Array.isArray(list) || !list.length) return fallback;
@@ -138,7 +127,6 @@ function cmdline(pid: number): string[] {
 }
 
 export function hostShell(): number | null {
-  if (WIN) return null;
   if (!process.stdin.isTTY && !process.stdout.isTTY) return null;
   let child = process.pid;
   let pid = process.ppid;
