@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-17
+
+### Removed
+
+- Windows support, aurix now targets Linux only.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
