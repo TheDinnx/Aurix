@@ -134,7 +134,13 @@ function kittyDefaults(): string[] {
   ];
   const family = nerdFont();
   if (family) lines.push(`font_family ${family}`);
-  if (windowsBuild() < 22000) lines.push("background_blur 0");
+  if (windowsBuild() < 22000) {
+    lines.push("background_blur 0");
+    if (process.env.AURIX_TRANSPARENT !== "1") {
+      const solid = lines.findIndex((line) => line.startsWith("background_opacity"));
+      if (solid !== -1) lines[solid] = "background_opacity 1";
+    }
+  }
   return lines;
 }
 

@@ -178,7 +178,7 @@ Your own `kitty.conf` applies as it does on Linux, including font, colors and `b
 
 `aurix doctor` shows which kitty was found and the Windows build. win-kitty targets Windows 11 and has no official Windows 10 support. On Windows 10 aurix still runs it with the blur turned off, but the acrylic and the title bar can look different. The clock, bubbles and lyrics are images, and the Windows console host can drop the kitty graphics sequences before they reach the terminal, in that case a pane shows text instead of a picture. `aurix --fullscreen` opens fullscreen, `Alt+F4` closes the window and `aurix stop` stops it. Windows support is new. If a pane looks wrong, run `aurix doctor` and open an issue with its output.
 
-> **Windows 10:** aurix can have problems on Windows 10, unlike Windows 11. win-kitty is built and tested for Windows 11 only and has no official Windows 10 support, so the acrylic background and the title bar can look different or fail, and some panes may misbehave. Windows 11 is recommended.
+> **Windows 10:** aurix can have problems on Windows 10, unlike Windows 11. win-kitty is built and tested for Windows 11 only and has no official Windows 10 support, so the acrylic background and the title bar can look different or fail, and some panes may misbehave. On Windows 10 the background is opaque by default, because the acrylic effect shows a noise pattern over the text there, set `AURIX_TRANSPARENT=1` to try transparency anyway. Windows 11 is recommended.
 
 ## Commands
 
