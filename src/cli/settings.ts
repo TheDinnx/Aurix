@@ -13,8 +13,13 @@ import {
 import { addFont } from "../core/fonts";
 import { Monitor, autoFont, hourCycle, monitor } from "../core/system";
 import { pad2, put } from "../core/util";
+import { pixels, show } from "../core/kitty";
+import { clockImage } from "../panes/clock";
+import { lyricsImage } from "../panes/lyrics";
 import { running, start } from "./launcher";
 
+const PANEL_X = 52;
+const DELETE_IMAGES = "\x1b_Ga=d,d=A,q=2\x1b\\";
 const NAME_W = 24;
 const VAL_W = 13;
 const BARS = "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588";
@@ -224,6 +229,27 @@ function frame(
   return out;
 }
 
+function graphics(): boolean {
+  return Boolean(process.env.KITTY_WINDOW_ID) || /kitty|ghostty/.test(process.env.TERM ?? "");
+}
+
+async function fontImage(
+  group: string,
+  values: Record<string, Value>,
+): Promise<{ image: Buffer; width: number; height: number } | null> {
+  const cols = process.stdout.columns || 80;
+  const rows = process.stdout.rows || 24;
+  const wide = cols - PANEL_X - 1;
+  const high = Math.min(rows - 9, 16);
+  if (wide < 24 || high < 5) return null;
+  const [screenW, screenH] = await pixels(cols, rows);
+  const width = Math.floor((screenW / cols) * wide);
+  const height = Math.floor((screenH / rows) * high);
+  const draw = group === "Clock" ? clockImage : lyricsImage;
+  const image = await draw(values, width, height);
+  return image ? { image, width, height } : null;
+}
+
 export async function settingsMenu(): Promise<void> {
   if (!process.stdin.isTTY) return;
   const before = conf();
@@ -235,9 +261,35 @@ export async function settingsMenu(): Promise<void> {
   const n = OPTIONS.length;
   let note = "";
   let typing: string | null = null;
+  let drawn = "";
+  let busy = false;
+  let closed = false;
+  const paintFont = async (): Promise<void> => {
+    if (busy || closed || !graphics()) return;
+    const group = OPTIONS[selected]?.group;
+    const wanted = group === "Clock" || group === "Lyrics" ? group : "";
+    const key = wanted
+      ? JSON.stringify([wanted, values, process.stdout.columns, process.stdout.rows, new Date().getMinutes()])
+      : "";
+    if (key === drawn) return;
+    busy = true;
+    try {
+      const result = wanted ? await fontImage(wanted, { ...values }) : null;
+      if (closed) return;
+      put(DELETE_IMAGES);
+      if (result) {
+        put(`\x1b[5;${PANEL_X}H`);
+        show(result.image, result.width, result.height);
+      }
+      drawn = key;
+    } finally {
+      busy = false;
+    }
+  };
   const render = (): void => {
     const shown = typing === null ? note : `font file path: ${typing}\u258c`;
     put(frame(selected, values, tick, flash, screen, shown));
+    void paintFont();
   };
   const change = (step: number): void => {
     const o = OPTIONS[selected];
@@ -256,6 +308,7 @@ export async function settingsMenu(): Promise<void> {
   }, 70);
   const resize = (): void => {
     put("\x1b[2J");
+    drawn = "";
     render();
   };
   process.stdout.on("resize", resize);
@@ -306,6 +359,8 @@ export async function settingsMenu(): Promise<void> {
     render();
   });
   clearInterval(timer);
+  closed = true;
+  if (graphics()) put(DELETE_IMAGES);
   process.stdout.off("resize", resize);
   process.stdin.setRawMode(false);
   process.stdin.pause();

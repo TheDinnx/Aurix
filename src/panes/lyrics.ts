@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { COLORS, Color, conf, userFonts } from "../core/config";
+import { COLORS, Color, Value, conf, userFonts } from "../core/config";
 import { controls } from "../core/controls";
 import { dotted, matrix } from "../core/digits";
 import { fontText, readPng } from "../core/fonts";
@@ -331,6 +331,19 @@ function compose(
     );
   });
   return canvas;
+}
+
+export async function lyricsImage(
+  o: Record<string, Value>,
+  width: number,
+  height: number,
+): Promise<Buffer | null> {
+  const plan = await layout(glyphs(), "Falling tears in the night", width, height, String(o.lyrics_font));
+  if (!plan) return null;
+  const chosen = String(o.lyrics_color);
+  const colors = chosen === "album" ? [COLORS.pink, COLORS.teal, COLORS.gold] : [COLORS[chosen]];
+  const starts = plan.items.map(() => 0);
+  return compose(plan.items, plan.px, starts, 1, 0, ribbon(colors, width), width, height, "still");
 }
 
 function timing(count: number, words: string[], when: number, until: number): number[] {

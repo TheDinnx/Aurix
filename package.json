@@ -1,6 +1,6 @@
 {
   "name": "aurix",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Ambient dashboard for Hyprland, Niri and Sway: synced lyrics, pixel clock, bubbles, cava and fastfetch in kitty",
   "license": "MIT",
   "author": "MX (https://github.com/TheDinnx)",

@@ -1,5 +1,5 @@
 pkgname=aurix-dash
-pkgver=2.0.0
+pkgver=2.0.1
 pkgrel=1
 pkgdesc="Ambient dashboard for Hyprland, Niri and Sway: synced lyrics, pixel clock, bubbles, cava and fastfetch in kitty"
 arch=('any')

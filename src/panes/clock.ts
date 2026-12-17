@@ -1,4 +1,4 @@
-import { COLORS, Color, OPTIONS, conf, save, userFonts } from "../core/config";
+import { COLORS, Color, OPTIONS, Value, conf, save, userFonts } from "../core/config";
 import { controls } from "../core/controls";
 import { Mask, blocks, blocksWidth, matrix, segments } from "../core/digits";
 import { fontText } from "../core/fonts";
@@ -334,6 +334,24 @@ async function paintStyled(
     const soft = face.color.map((c) => Math.round(c + (255 - c) * 0.55)) as Color;
     stamp(canvas, width, height, date, Math.floor((width - date.w) / 2), top + time.h + gap, soft);
   }
+}
+
+export async function clockImage(o: Record<string, Value>, width: number, height: number): Promise<Buffer> {
+  const d = new Date();
+  const twelve = (o.clock_format === "auto" ? hourCycle() : String(o.clock_format)) === "12h";
+  const hour = twelve ? d.getHours() % 12 || 12 : d.getHours();
+  const seconds = o.clock_seconds === "on" ? `:${pad2(d.getSeconds())}` : "";
+  const face: Face = {
+    time: `${pad2(hour)}:${pad2(d.getMinutes())}${seconds}`,
+    suffix: twelve && o.clock_ampm === "on" ? (d.getHours() < 12 ? "AM" : "PM") : "",
+    date: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`,
+    dated: o.clock_date === "on",
+    color: COLORS[String(o.clock_color)],
+  };
+  const canvas = Buffer.alloc(width * height * 4);
+  if (o.clock_font === "classic") paintPixel(canvas, width, height, glyphs(), face);
+  else await paintStyled(canvas, width, height, String(o.clock_font), face);
+  return canvas;
 }
 
 function cycleFont(): void {
