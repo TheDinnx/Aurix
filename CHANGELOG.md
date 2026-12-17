@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Documentation
 - The README states that win-kitty targets Windows 11, has no official Windows 10 support, and that images can show as text when the console host drops the kitty graphics sequences.
+- The README warns that Windows 10 can have problems, unlike Windows 11.
 
 ## [1.5.1] - 2026-12-16
 
